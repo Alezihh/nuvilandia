@@ -23,6 +23,8 @@ do meio (0.**3**.0).
 
 ### Alterado
 
+- **Logo nova:** uma nuvem sorridente carregando o prédio do escritório, no topo da tela, na abertura, no ícone da aba
+  e nos ícones do app. As versões para site e redes (horizontal, vertical, perfil do Instagram e SVG) ficam em `docs/marca`.
 - **Visual próprio do Nuvilandia.** Logo novo (um prédio sobre uma nuvem) no topo, no ícone do navegador, no ícone
   do app e na imagem de compartilhamento; paletas novas para as salas dos projetos (tons de céu e pastéis), grama
   verde-água e calçadas em cinza frio; e capturas de tela do README refeitas com o visual novo.
