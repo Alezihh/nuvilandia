@@ -11888,6 +11888,16 @@ html.is-replay #world {
   z-index: 1;
   margin: 12px -18px 0;
   padding: 12px 18px 14px;
-  background: var(--ui-bg-soft);
+  background: linear-gradient(var(--ui-bg-soft), var(--ui-bg-soft)), var(--ui-bg-solid);
   border-top: 1px solid var(--ui-line-strong);
+}
+
+/* Boas-vindas: a primeira coisa ao abrir o Nuvilandia é criar o personagem. */
+.ui-play-welcome {
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ui-accent, #7fd4ff) 16%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
 }

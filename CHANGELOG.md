@@ -17,6 +17,9 @@ do meio (0.**3**.0).
   setas (Shift corre) ou com um clique no chão, e use **E** para interagir com o que está perto: falar com um agente
   (abre o painel dele, com mensagem e aprovação de pedidos), pegar café, água ou lanche, sentar em sofás e bancos e
   sair pelo elevador.
+- **Primeira coisa ao abrir: criar o seu personagem.** Na primeira vez, a janela **Bem-vindo ao Nuvilandia!** pede o
+  nome e a aparência; em **Entrar no escritório** ele já aparece andando pela recepção. **Depois** adia até a próxima
+  aba, e o modo demonstração (`?mock=1`) não pergunta.
 
 ### Alterado
 

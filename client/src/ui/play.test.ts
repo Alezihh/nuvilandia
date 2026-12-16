@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadProfile, ME_KEY, saveProfile } from './play';
+import { loadProfile, ME_KEY, saveProfile, shouldOnboard } from './play';
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -26,4 +26,13 @@ describe('perfil do modo Jogar', () => {
     expect(p.look).toBe('f');
     expect(p.name.length).toBeLessThanOrEqual(24);
   });
+});
+
+describe('boas-vindas: criar o personagem ao abrir pela primeira vez', () => {
+  const base = { hasProfile: false, hasPlay: true, mock: false, skipped: false };
+  it('sem personagem, abre', () => expect(shouldOnboard(base)).toBe(true));
+  it('já tem personagem, não abre', () => expect(shouldOnboard({ ...base, hasProfile: true })).toBe(false));
+  it('modo demonstração (?mock=1), não abre', () => expect(shouldOnboard({ ...base, mock: true })).toBe(false));
+  it('pediu "Depois" nesta aba, não abre', () => expect(shouldOnboard({ ...base, skipped: true })).toBe(false));
+  it('sem o modo Jogar, não abre', () => expect(shouldOnboard({ ...base, hasPlay: false })).toBe(false));
 });

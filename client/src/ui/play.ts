@@ -50,6 +50,17 @@ export function loadProfile(storage: Pick<Storage, 'getItem'> | null): PlayerPro
   }
 }
 
+/** Quem fechou a boas-vindas sem criar o personagem: não pergunta de novo até a próxima aba. */
+export const ONBOARD_SKIP_KEY = 'nuvilandia:me-depois';
+
+/**
+ * A primeira coisa ao abrir o Nuvilandia: criar o personagem. Pergunta enquanto não houver perfil, fora do modo
+ * demonstração (?mock=1, usado nas capturas) e se a pessoa não pediu "Depois" nesta aba.
+ */
+export function shouldOnboard(o: { hasProfile: boolean; hasPlay: boolean; mock: boolean; skipped: boolean }): boolean {
+  return o.hasPlay && !o.hasProfile && !o.mock && !o.skipped;
+}
+
 export function saveProfile(storage: Pick<Storage, 'setItem'> | null, p: PlayerProfile): void {
   try {
     storage?.setItem(ME_KEY, JSON.stringify(p));
@@ -80,6 +91,12 @@ export class PlayControls {
   private raf = 0;
   /** Depois de salvar na janela, entra no jogo. */
   private startAfterSave = false;
+  /** A janela está aberta como boas-vindas (primeira vez). */
+  private welcome = false;
+  private readonly titleEl: HTMLElement;
+  private readonly introEl: HTMLElement;
+  private readonly saveBtn: HTMLButtonElement;
+  private readonly cancelBtn: HTMLButtonElement;
 
   constructor(private readonly ctx: UiContext) {
     const storage = safeLocalStorage();
@@ -108,15 +125,22 @@ export class PlayControls {
       h('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: label, on: { click: () => this.setLook(v) } });
     this.lookBtns = { f: lookBtn('f', tr('Feminino')), m: lookBtn('m', tr('Masculino')) };
     const roll = h('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: tr('Sortear'), on: { click: () => this.fields.set(draftAppearance(this.look, undefined, randomSeed())) } });
-    const save = h('button', { class: 'ui-btn ui-btn--primary', type: 'button', text: tr('Salvar'), on: { click: () => this.save() } });
-    const cancel = h('button', { class: 'ui-btn', type: 'button', text: tr('Cancelar'), on: { click: () => this.dialog.close() } });
+    const save = (this.saveBtn = h('button', { class: 'ui-btn ui-btn--primary', type: 'button', text: tr('Salvar'), on: { click: () => this.save() } }));
+    const cancel = (this.cancelBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('Cancelar'), on: { click: () => this.dialog.close() } }));
+    this.titleEl = h('h2', { text: tr('Meu personagem'), attrs: { id: 'ui-play-title' } });
+    this.introEl = h('p', {
+      class: 'ui-play-welcome',
+      hidden: true,
+      text: tr('Antes de tudo, crie o seu personagem. É você andando pelo escritório, ao lado dos seus agentes.'),
+    });
     this.dialog = h(
       'dialog',
       { class: 'ui-dialog ui-play-dialog', attrs: { 'aria-labelledby': 'ui-play-title' } },
-      h('div', { class: 'ui-dialog__head' }, h('h2', { text: tr('Meu personagem'), attrs: { id: 'ui-play-title' } })),
+      h('div', { class: 'ui-dialog__head' }, this.titleEl),
       h(
         'div',
         { class: 'ui-char' },
+        this.introEl,
         h(
           'div',
           { class: 'ui-char__top' },
@@ -135,15 +159,61 @@ export class PlayControls {
     );
     this.dialog.addEventListener('close', () => {
       this.startAfterSave = false;
+      // fechou a boas-vindas sem salvar: pergunta de novo só numa próxima aba
+      if (this.welcome && !this.profile) {
+        try {
+          sessionStorage.setItem(ONBOARD_SKIP_KEY, '1');
+        } catch {
+          // sem sessionStorage: tudo bem, só não lembra
+        }
+      }
+      this.setWelcome(false);
     });
 
     ctx.root.append(this.hintEl, this.barEl, this.dialog);
     ctx.world.play?.onChange((on) => this.onChange(on));
+    this.scheduleWelcome();
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', (e) => this.onKey(e, true), true);
       window.addEventListener('keyup', (e) => this.onKey(e, false), true);
       window.addEventListener('blur', () => this.clearKeys());
     }
+  }
+
+  /** Primeira vez: assim que o escritório chega, abre a criação do personagem. */
+  private scheduleWelcome(): void {
+    let skipped = false;
+    try {
+      skipped = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(ONBOARD_SKIP_KEY) === '1';
+    } catch {
+      // sem sessionStorage
+    }
+    if (!shouldOnboard({ hasProfile: !!this.profile, hasPlay: !!this.ctx.world.play, mock: this.ctx.store.mock, skipped })) return;
+    const off = this.ctx.store.on('snapshot', () => {
+      off();
+      // deixa o escritório aparecer antes da janela
+      setTimeout(() => this.openWelcome(), 700);
+    });
+  }
+
+  private openWelcome(): void {
+    if (this.profile || this.dialog.open || this.active || this.ctx.store.replaying) return;
+    // outra janela já está na frente: espera ela fechar
+    if (document.querySelector('dialog[open]')) {
+      setTimeout(() => this.openWelcome(), 1500);
+      return;
+    }
+    this.openDialog(true);
+    this.setWelcome(true);
+  }
+
+  private setWelcome(on: boolean): void {
+    this.welcome = on;
+    this.dialog.classList.toggle('is-welcome', on);
+    this.titleEl.textContent = on ? tr('Bem-vindo ao Nuvilandia!') : tr('Meu personagem');
+    this.introEl.hidden = !on;
+    this.saveBtn.textContent = on ? tr('Entrar no escritório') : tr('Salvar');
+    this.cancelBtn.textContent = on ? tr('Depois') : tr('Cancelar');
   }
 
   get active(): boolean {
