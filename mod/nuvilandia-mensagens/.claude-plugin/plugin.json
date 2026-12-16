@@ -1,0 +1,11 @@
+{
+  "name": "nuvilandia-mensagens",
+  "displayName": "Nuvilandia: mensagens pelo escritório",
+  "version": "1.0.0",
+  "description": "Leva para a sessão do Claude Code as mensagens que você digita no Nuvilandia (painel do agente ou terminal), como se você as tivesse digitado no terminal.",
+  "author": { "name": "Alezihh", "url": "https://github.com/Alezihh" },
+  "homepage": "https://github.com/Alezihh/nuvilandia#readme",
+  "repository": "https://github.com/Alezihh/nuvilandia",
+  "license": "MIT",
+  "keywords": ["nuvilandia", "escritorio", "mensagens", "prompt"]
+}

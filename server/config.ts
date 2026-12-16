@@ -1,0 +1,344 @@
+// Configuração do servidor a partir das variáveis de ambiente (documentadas em server/README.md).
+import { existsSync, readFileSync } from 'node:fs';
+import { isIP } from 'node:net';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { discoverObservedClaudeDirs } from './accounts/detect';
+import { parseAllowedHosts } from './http/guard';
+import { parseRemoteConfig, type RemoteConfig } from './http/remote';
+import { parseGithubRepo } from './updates/checker';
+import { tr } from '../shared/i18n';
+
+export interface ServerConfig {
+  port: number;
+  host: string;
+  /** `--dev`: Vite em middleware mode (HMR) no mesmo servidor. */
+  dev: boolean;
+  /** Liga o simulador de demonstração ao iniciar. */
+  demo: boolean;
+  /** Rodando dentro de um container (PIDs do registro são do host: não dá para checá-los). */
+  inDocker: boolean;
+  home: string;
+  /** Config dirs do Claude Code observados (um por conta). */
+  claudeDirs: string[];
+  /** Onde o Nuvilandia guarda o próprio estado (nomes persistidos). */
+  dataDir: string;
+  /**
+   * Pasta com o uso capturado pelo statusline do Claude Code (scripts/statusline-tap.mjs):
+   * NUVILANDIA_USAGE_DIR ou ~/.nuvilandia/usage. No Docker, o docker-up monta essa pasta em /usage.
+   */
+  usageDir: string;
+  /** Nomes extras aceitos no cabeçalho Host/Origin (NUVILANDIA_ALLOWED_HOSTS); localhost e IPs sempre valem. */
+  allowedHosts: Set<string>;
+  /**
+   * Terminal (GET /api/agents/:id/terminal) ligado: só com bind local, isto é, com o Nuvilandia acessível apenas
+   * pelo próprio computador (ver terminalOffReason). É a trava de tudo o que mostra ou age sobre as sessões.
+   */
+  terminal: boolean;
+  /**
+   * Mensagens pelo escritório (POST /api/messages e a caixa de entrada do plugin nuvilandia-mensagens) ligadas: a
+   * trava do terminal e NUVILANDIA_MENSAGENS sem desligar (ver messagesOffReason).
+   */
+  messages: boolean;
+  /** Grava a linha do tempo do escritório para o timelapse (<dataDir>/timeline); NUVILANDIA_TIMELINE=0 desliga. */
+  timeline: boolean;
+  /** Nomeia cada sala com o título da sessão do agente principal, em vez do nome da pasta; NUVILANDIA_ROOM_TITLES=1 liga. */
+  roomTitles: boolean;
+  /** Raiz do projeto (onde fica o package.json); serve dist/client a partir daqui. */
+  rootDir: string;
+  version: string;
+  /** Repositório no GitHub ("dono/nome", do campo `repository` do package.json) onde saem as versões novas. */
+  repo?: string;
+  /** Consulta o GitHub atrás de versão nova (server/updates/checker.ts); NUVILANDIA_UPDATE_CHECK=0 desliga. */
+  updateCheck: boolean;
+  /** Observa as sessões do Codex (sources/codex/); NUVILANDIA_CODEX=0 desliga. */
+  codex: boolean;
+  /** Observa as sessões da CLI do Grok Build (sources/grok/); NUVILANDIA_GROK=0 desliga. */
+  grok: boolean;
+  /** Servidor do OpenCode observado (sources/opencode/); ausente = desligada (sem NUVILANDIA_OPENCODE_URL). */
+  opencode?: OpenCodeConfig;
+  /** Por que a fonte do OpenCode ficou desligada com a configuração errada (vai para o log ao iniciar). */
+  opencodeWarning?: string;
+  /** Aceita agentes externos (POST /api/external/events, sources/external/); NUVILANDIA_EXTERNAL=0 desliga. */
+  external: boolean;
+  /** Minutos sem eventos até um agente externo sair sozinho (NUVILANDIA_EXTERNAL_TTL; padrão 30). */
+  externalTtlMin?: number;
+  /**
+   * Canal paralelo de aprovação do Codex (sources/codex/appserver/service.ts: junta-se ao daemon do app-server que o
+   * TUI já subiu): o Codex ligado, fora do Docker, a trava do terminal e NUVILANDIA_CODEX_APPSERVER sem desligar (ver
+   * codexAppServerOffReason).
+   */
+  codexAppServer: boolean;
+  /** Segunda porta, com login, para o celular na rede local (http/remote.ts); ausente = desligada. */
+  remote?: RemoteConfig;
+  /** Por que o acesso remoto ficou desligado quando as variáveis estão incompletas. */
+  remoteWarning?: string;
+  /** Nuvilandia World (server/world/): conta, personagem e, nas próximas fases, o prédio no mundo. */
+  world: WorldConfig;
+}
+
+export interface WorldConfig {
+  /** NUVILANDIA_WORLD diferente de 0 (false, off, no): as rotas /api/world/* existem e a interface mostra a seção. */
+  enabled: boolean;
+  /**
+   * Base HTTP(S) do servidor do mundo, sem barra no fim (de NUVILANDIA_WORLD_URL ou, sem ela, DEFAULT_WORLD_URL;
+   * `wss://` vira `https://`). Ausente = NUVILANDIA_WORLD_URL recusada (`warning` diz por quê): o recurso fica desligado
+   * e nada sai do computador. O WebSocket é a mesma origem com /v1/socket.
+   */
+  url?: string;
+  /** A URL veio do padrão (NUVILANDIA_WORLD_URL ausente ou vazia). */
+  defaultUrl?: true;
+  /**
+   * `--dev` ou NUVILANDIA_WORLD_DEV=1: aceita também `http://` e `ws://` para 127.0.0.1 e host.docker.internal (servidor do
+   * mundo local; do container do Nuvilandia, o host é host.docker.internal).
+   */
+  dev: boolean;
+  /** Por que NUVILANDIA_WORLD_URL foi recusada (vai para o log ao iniciar). */
+  warning?: string;
+}
+
+export interface OpenCodeConfig {
+  /** Origem do servidor (NUVILANDIA_OPENCODE_URL, sem barra no fim), ex.: http://127.0.0.1:4096. */
+  url: string;
+  /** Senha do basic auth (usuário `opencode`): do arquivo de NUVILANDIA_OPENCODE_PASSWORD_FILE ou de NUVILANDIA_OPENCODE_PASSWORD. */
+  password?: string;
+}
+
+/**
+ * A fonte do OpenCode só liga com NUVILANDIA_OPENCODE_URL (origem http(s), sem usuário, caminho nem parâmetros). A senha
+ * vem do arquivo NUVILANDIA_OPENCODE_PASSWORD_FILE (preferido) ou da variável NUVILANDIA_OPENCODE_PASSWORD. Arquivo ilegível
+ * desliga a fonte (nunca tenta sem a senha que o servidor pediu).
+ */
+export function parseOpenCodeConfig(env: NodeJS.ProcessEnv): { config?: OpenCodeConfig; warning?: string } {
+  const raw = env.NUVILANDIA_OPENCODE_URL?.trim();
+  if (!raw) return {};
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return { warning: tr('NUVILANDIA_OPENCODE_URL recusada: não é uma URL. OpenCode desligado.') };
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { warning: tr('NUVILANDIA_OPENCODE_URL recusada: use http:// ou https://. OpenCode desligado.') };
+  if (url.username || url.password || url.search || url.hash || (url.pathname !== '/' && url.pathname !== '')) {
+    return { warning: tr('NUVILANDIA_OPENCODE_URL recusada: só a origem (http://127.0.0.1:4096), sem usuário, caminho nem parâmetros. OpenCode desligado.') };
+  }
+  const file = env.NUVILANDIA_OPENCODE_PASSWORD_FILE?.trim();
+  let password: string | undefined;
+  if (file) {
+    try {
+      const path = file === '~' || file.startsWith('~/') ? join(env.HOME || homedir(), file.slice(1)) : resolve(file);
+      password = readFileSync(path, 'utf8').trim() || undefined;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? tr('erro de leitura');
+      return { warning: tr('NUVILANDIA_OPENCODE_PASSWORD_FILE não pôde ser lido ({0}). OpenCode desligado.', [code]) };
+    }
+  } else {
+    password = env.NUVILANDIA_OPENCODE_PASSWORD?.trim() || undefined;
+  }
+  return { config: { url: url.origin, ...(password ? { password } : {}) } };
+}
+
+/** NUVILANDIA_EXTERNAL_TTL: minutos (inteiro de 1 a 1440); inválido ou ausente = o padrão da fonte. */
+export function externalTtlOf(v: string | undefined): number | undefined {
+  const n = Number.parseInt(v?.trim() ?? '', 10);
+  return Number.isInteger(n) && n >= 1 && n <= 1440 ? n : undefined;
+}
+
+export function isTruthy(v: string | undefined): boolean {
+  return !!v && /^(1|true|yes|sim|on)$/i.test(v.trim());
+}
+
+/** Sobe a partir de `from` até achar o package.json do projeto. */
+export function findRoot(from: string): string {
+  let dir = from;
+  for (let i = 0; i < 6; i++) {
+    const pkg = join(dir, 'package.json');
+    if (existsSync(pkg)) {
+      try {
+        const name = (JSON.parse(readFileSync(pkg, 'utf8')) as { name?: unknown }).name;
+        if (name === 'nuvilandia') return dir;
+      } catch {
+        // package.json ilegível: continua subindo
+      }
+    }
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return resolve(from, '..');
+}
+
+/** Versão e repositório do package.json. */
+function readPackage(rootDir: string): { version: string; repo?: string } {
+  try {
+    const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')) as { version?: unknown; repository?: unknown };
+    return { version: typeof pkg.version === 'string' ? pkg.version : '0.0.0', repo: parseGithubRepo(pkg.repository) };
+  } catch {
+    return { version: '0.0.0' };
+  }
+}
+
+export function detectDocker(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.NUVILANDIA_IN_DOCKER !== undefined) return isTruthy(env.NUVILANDIA_IN_DOCKER);
+  return existsSync('/.dockerenv');
+}
+
+/**
+ * Endereço de escuta que só o próprio computador alcança: 127.0.0.0/8, `::1` (com ou sem colchetes)
+ * ou `localhost`. `0.0.0.0`, `::`, IPs de rede e nomes quaisquer não contam.
+ */
+export function isLoopbackBind(value: string | undefined): boolean {
+  let v = value?.trim().toLowerCase() ?? '';
+  if (v.startsWith('[') && v.endsWith(']')) v = v.slice(1, -1);
+  if (v === 'localhost') return true;
+  const family = isIP(v);
+  if (family === 4) return v.startsWith('127.');
+  if (family !== 6) return false;
+  try {
+    // Forma canônica (0:0:0:0:0:0:0:1 -> [::1]).
+    return new URL(`http://[${v}]/`).hostname === '[::1]';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Por que o terminal fica desligado (undefined = ligado). Os transcripts têm a conversa inteira, então ele
+ * só liga quando o Nuvilandia não fica exposto além do próprio computador:
+ * - Node: o NUVILANDIA_HOST precisa ser loopback;
+ * - Docker: o processo sempre escuta em 0.0.0.0 dentro do container e quem decide a exposição é a porta
+ *   publicada no host, NUVILANDIA_BIND (o docker-compose.yml repassa o mesmo valor ao container). Ausente
+ *   ou vazia = desligado: sem ela não dá para saber se a porta está exposta.
+ * NUVILANDIA_TERMINAL com qualquer valor que não seja "ligado" (0, false, off...) desliga; não existe forma
+ * de ligar com a porta exposta.
+ */
+export function terminalOffReason(env: NodeJS.ProcessEnv, host: string, inDocker: boolean): string | undefined {
+  const flag = env.NUVILANDIA_TERMINAL?.trim();
+  if (flag && !isTruthy(flag)) return `NUVILANDIA_TERMINAL=${flag}`;
+  if (inDocker) {
+    const bind = env.NUVILANDIA_BIND?.trim();
+    if (!bind) return tr('NUVILANDIA_BIND não chegou ao container, então a porta pode estar exposta na rede');
+    return isLoopbackBind(bind) ? undefined : tr('a porta está exposta na rede: NUVILANDIA_BIND={0}', [bind]);
+  }
+  return isLoopbackBind(host) ? undefined : tr('a porta está exposta na rede: NUVILANDIA_HOST={0}', [host]);
+}
+
+/**
+ * Por que as mensagens pelo escritório ficam desligadas (undefined = ligadas). Elas entram na sessão como se você
+ * as tivesse digitado, então seguem a trava do terminal; NUVILANDIA_MENSAGENS com qualquer valor que não seja
+ * "ligado" (0, false, off, no...) desliga só elas.
+ */
+export function messagesOffReason(env: NodeJS.ProcessEnv, host: string, inDocker: boolean): string | undefined {
+  const flag = env.NUVILANDIA_MENSAGENS?.trim();
+  if (flag && !isTruthy(flag)) return `NUVILANDIA_MENSAGENS=${flag}`;
+  const terminal = terminalOffReason(env, host, inDocker);
+  return terminal ? tr('mesma trava do terminal: {0}', [terminal]) : undefined;
+}
+
+/**
+ * Por que o canal paralelo de aprovação do Codex fica desligado (undefined = ligado). Ele responde pedidos do codex no
+ * terminal, então segue a trava do terminal; no Docker o daemon (socket AF_UNIX do host) não é alcançável; NUVILANDIA_CODEX
+ * ou NUVILANDIA_CODEX_APPSERVER com qualquer valor que não seja "ligado" (0, false, off...) desliga.
+ */
+export function codexAppServerOffReason(env: NodeJS.ProcessEnv, host: string, inDocker: boolean): string | undefined {
+  const codex = env.NUVILANDIA_CODEX?.trim();
+  if (codex && !isTruthy(codex)) return `NUVILANDIA_CODEX=${codex}`;
+  const flag = env.NUVILANDIA_CODEX_APPSERVER?.trim();
+  if (flag && !isTruthy(flag)) return `NUVILANDIA_CODEX_APPSERVER=${flag}`;
+  if (inDocker) return tr('no Docker o daemon do Codex (no host) não é alcançável');
+  const terminal = terminalOffReason(env, host, inDocker);
+  return terminal ? tr('mesma trava do terminal: {0}', [terminal]) : undefined;
+}
+
+/**
+ * O servidor do Nuvilandia World quando NUVILANDIA_WORLD_URL está ausente ou vazia: o World vem ligado por padrão, mas nada
+ * sai do computador antes de a pessoa criar a conta e entrar (server/world/service.ts). NUVILANDIA_WORLD=0 desliga tudo.
+ */
+export const DEFAULT_WORLD_URL = 'https://server.nuvilandia.com';
+
+/** Hosts aceitos sem TLS no modo de desenvolvimento: o próprio computador e, de dentro do Docker, o host. */
+const LOCAL_WORLD_HOSTS: readonly string[] = ['127.0.0.1', 'host.docker.internal'];
+
+/**
+ * Nuvilandia World a partir do ambiente. Sem NUVILANDIA_WORLD_URL, DEFAULT_WORLD_URL. A URL só vale com `https://` ou
+ * `wss://` (o token do dispositivo nunca anda sem TLS); `http://` e `ws://` só no modo de desenvolvimento e só para
+ * 127.0.0.1 ou host.docker.internal (o servidor do mundo rodando no próprio computador, visto de fora ou de dentro do
+ * Docker). Nada de caminho, usuário, senha ou parâmetros: só o endereço do servidor. Uma URL definida e recusada não
+ * cai no padrão: o recurso fica desligado, com o motivo em `warning`.
+ */
+export function parseWorldConfig(env: NodeJS.ProcessEnv, argv: string[]): WorldConfig {
+  const flag = env.NUVILANDIA_WORLD?.trim();
+  const raw = env.NUVILANDIA_WORLD_URL?.trim();
+  // Sem servidor próprio do World ainda: o recurso só liga com NUVILANDIA_WORLD_URL definida (e NUVILANDIA_WORLD não 0).
+  const enabled = !!raw && (!flag || isTruthy(flag));
+  const dev = argv.includes('--dev') || isTruthy(env.NUVILANDIA_WORLD_DEV);
+  if (!enabled) return { enabled, dev };
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { enabled, dev, warning: tr('NUVILANDIA_WORLD_URL não é um endereço válido') };
+  }
+  const secure = u.protocol === 'https:' || u.protocol === 'wss:';
+  const local = (u.protocol === 'http:' || u.protocol === 'ws:') && LOCAL_WORLD_HOSTS.includes(u.hostname);
+  if (!secure && !(local && dev)) {
+    return {
+      enabled,
+      dev,
+      warning: local
+        ? tr('NUVILANDIA_WORLD_URL com http:// (127.0.0.1 ou host.docker.internal) só vale no modo de desenvolvimento (--dev ou NUVILANDIA_WORLD_DEV=1)')
+        : tr('NUVILANDIA_WORLD_URL precisa começar com https:// ou wss://'),
+    };
+  }
+  if (u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) {
+    return { enabled, dev, warning: tr('NUVILANDIA_WORLD_URL deve ter só o endereço do servidor (sem caminho, usuário, senha ou parâmetros)') };
+  }
+  return { enabled, dev, url: `${secure ? 'https:' : 'http:'}//${u.host}` };
+}
+
+/** Endereço do WebSocket do mundo a partir da base HTTP(S) (ServerConfig.world.url). */
+export function worldSocketUrl(base: string): string {
+  return `${base.replace(/^http/, 'ws').replace(/\/+$/, '')}/v1/socket`;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] = process.argv): ServerConfig {
+  const home = env.HOME || homedir();
+  const inDocker = detectDocker(env);
+  const port = Number.parseInt(env.NUVILANDIA_PORT ?? '', 10);
+  const rootDir = findRoot(dirname(fileURLToPath(import.meta.url)));
+  const host = env.NUVILANDIA_HOST?.trim() || '127.0.0.1';
+  const pkg = readPackage(rootDir);
+  const remote = parseRemoteConfig(env, inDocker);
+  const opencode = parseOpenCodeConfig(env);
+  return {
+    port: Number.isFinite(port) && port > 0 && port < 65536 ? port : 4848,
+    host,
+    dev: argv.includes('--dev'),
+    demo: isTruthy(env.NUVILANDIA_DEMO) || argv.includes('--demo'),
+    inDocker,
+    home,
+    claudeDirs: discoverObservedClaudeDirs(env, home),
+    dataDir: resolve(env.NUVILANDIA_DATA_DIR?.trim() || (inDocker ? '/data' : join(home, '.nuvilandia'))),
+    usageDir: resolve(env.NUVILANDIA_USAGE_DIR?.trim() || join(home, '.nuvilandia', 'usage')),
+    allowedHosts: parseAllowedHosts(env.NUVILANDIA_ALLOWED_HOSTS),
+    terminal: terminalOffReason(env, host, inDocker) === undefined,
+    messages: messagesOffReason(env, host, inDocker) === undefined,
+    timeline: !env.NUVILANDIA_TIMELINE?.trim() || isTruthy(env.NUVILANDIA_TIMELINE),
+    roomTitles: isTruthy(env.NUVILANDIA_ROOM_TITLES),
+    rootDir,
+    version: pkg.version,
+    repo: pkg.repo,
+    updateCheck: !env.NUVILANDIA_UPDATE_CHECK?.trim() || isTruthy(env.NUVILANDIA_UPDATE_CHECK),
+    codex: !env.NUVILANDIA_CODEX?.trim() || isTruthy(env.NUVILANDIA_CODEX),
+    grok: !env.NUVILANDIA_GROK?.trim() || isTruthy(env.NUVILANDIA_GROK),
+    opencode: opencode.config,
+    opencodeWarning: opencode.warning,
+    external: !env.NUVILANDIA_EXTERNAL?.trim() || isTruthy(env.NUVILANDIA_EXTERNAL),
+    externalTtlMin: externalTtlOf(env.NUVILANDIA_EXTERNAL_TTL),
+    codexAppServer: codexAppServerOffReason(env, host, inDocker) === undefined,
+    remote: remote.config,
+    remoteWarning: remote.warning,
+    world: parseWorldConfig(env, argv),
+  };
+}

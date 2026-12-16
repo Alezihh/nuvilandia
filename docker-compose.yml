@@ -1,0 +1,78 @@
+# Nuvilandia no Docker local.
+#
+# Suba com `npm run docker:up`: o script detecta as contas do Claude Code no host e gera o
+# docker-compose.override.yml (fora do controle de versão) com:
+#   - montagens SOMENTE LEITURA de <conta>/projects e <conta>/sessions em /claude/<conta>/...
+#     (nunca a pasta inteira da conta: lá ficam credenciais e configurações) e de ~/.nuvilandia/usage
+#     (uso de 5h/semanal capturado pelo tap de statusline) em /usage;
+#   - do Codex, SOMENTE <pasta>/sessions, <pasta>/archived_sessions, <pasta>/thread-writer-locks e o arquivo
+#     <pasta>/session_index.jsonl em /codex/<conta>/... (nunca a pasta inteira: auth.json, config.toml,
+#     history.jsonl, logs e os bancos SQLite ficam no host); a pasta sem sessions/ fica de fora;
+#   - com alguma conta do Codex, SÓ o arquivo ~/.nuvilandia/codex-hook.key (a chave local do hook do Codex, criada se
+#     faltar) em /keys/codex-hook.key, somente leitura;
+#   - NUVILANDIA_CLAUDE_DIRS, NUVILANDIA_CODEX_DIRS, NUVILANDIA_CODEX_HOOK_KEY, NUVILANDIA_ACCOUNTS e NUVILANDIA_USAGE_DIR.
+# O Compose mescla o override automaticamente em qualquer `docker compose ...` rodado nesta pasta.
+name: nuvilandia
+
+services:
+  nuvilandia:
+    build: .
+    image: nuvilandia:local
+    container_name: nuvilandia
+    restart: unless-stopped
+    # Os transcripts são sensíveis: por padrão a porta é publicada SÓ na interface local do host
+    # (NUVILANDIA_BIND=0.0.0.0 no .env libera a rede local; veja o README).
+    ports:
+      - "${NUVILANDIA_BIND:-127.0.0.1}:${NUVILANDIA_PORT:-4848}:4848"
+      # A porta do acesso pelo celular (com login) só é publicada depois do npm run remote:setup: quem a junta é o
+      # docker-compose.override.yml que o docker:up gera.
+    volumes:
+      - nuvilandia-data:/data
+    # Opções que podem vir do .env (ou do ambiente) para dentro do container.
+    environment:
+      NUVILANDIA_ALLOWED_HOSTS: ${NUVILANDIA_ALLOWED_HOSTS:-}
+      NUVILANDIA_DEMO: ${NUVILANDIA_DEMO:-}
+      NUVILANDIA_ROOM_TITLES: ${NUVILANDIA_ROOM_TITLES:-}
+      # O mesmo valor da porta publicada acima: o terminal (e o que age sobre as sessões) só liga com bind local.
+      NUVILANDIA_BIND: ${NUVILANDIA_BIND:-127.0.0.1}
+      NUVILANDIA_TERMINAL: ${NUVILANDIA_TERMINAL:-}
+      # 0 desliga as mensagens pelo escritório (mandar mensagens aos agentes pela página e pelo terminal).
+      NUVILANDIA_MENSAGENS: ${NUVILANDIA_MENSAGENS:-}
+      # 0 desliga a verificação de versão nova (consulta às releases no GitHub a cada 6 h).
+      NUVILANDIA_UPDATE_CHECK: ${NUVILANDIA_UPDATE_CHECK:-}
+      NUVILANDIA_LANG: ${NUVILANDIA_LANG:-}
+      # 0 desliga as sessões do Codex no escritório. Vale também só no .env: o docker:up lê o mesmo valor (o do
+      # ambiente vence, como aqui) e aí não monta nada do Codex.
+      NUVILANDIA_CODEX: ${NUVILANDIA_CODEX:-}
+      # 1 liga o Novo agente pelo escritório (no Docker, quem começa a sessão é o auxiliar do host, npm run
+      # codex:bridge; o terminal interativo em si não roda no container).
+      NUVILANDIA_PTY: ${NUVILANDIA_PTY:-}
+      # Acesso remoto com login (server/http/remote.ts).
+      NUVILANDIA_REMOTE_USER: ${NUVILANDIA_REMOTE_USER:-}
+      NUVILANDIA_REMOTE_PASSWORD_HASH: ${NUVILANDIA_REMOTE_PASSWORD_HASH:-}
+      NUVILANDIA_REMOTE_ALLOW: ${NUVILANDIA_REMOTE_ALLOW:-}
+      NUVILANDIA_REMOTE_INSECURE_HTTP: ${NUVILANDIA_REMOTE_INSECURE_HTTP:-}
+      NUVILANDIA_REMOTE_TRUST_PROXY: ${NUVILANDIA_REMOTE_TRUST_PROXY:-}
+      # Nuvilandia World (ligado por padrão: server.nuvilandia.com; nada sai antes de criar a conta). NUVILANDIA_WORLD=0 desliga tudo.
+      NUVILANDIA_WORLD: ${NUVILANDIA_WORLD:-}
+      NUVILANDIA_WORLD_URL: ${NUVILANDIA_WORLD_URL:-}
+      NUVILANDIA_WORLD_DEV: ${NUVILANDIA_WORLD_DEV:-}
+    # O host visto de dentro do container (servidor do Nuvilandia World local em teste: NUVILANDIA_WORLD_URL=
+    # http://host.docker.internal:<porta> com NUVILANDIA_WORLD_DEV=1). No Docker Desktop o nome já existe; no Linux,
+    # host-gateway o aponta para o host. Inofensivo sem o World.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Endurecimento: sistema de arquivos só leitura (exceto /data e /tmp), sem capabilities extras.
+    read_only: true
+    # /tmp em memória, com teto: sem `size` o Docker deixa usar metade da RAM do host.
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Processo init mínimo: repassa sinais e recolhe processos órfãos.
+    init: true
+
+volumes:
+  nuvilandia-data:

@@ -1,0 +1,4 @@
+{
+  "description": "Módulo de hooks do mod do Nuvilandia (uso do plano, aviso embaixo do prompt e /nuvilandia)",
+  "modules": ["./register.ts"]
+}

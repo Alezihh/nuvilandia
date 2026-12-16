@@ -1,0 +1,26 @@
+{
+  "name": "nuvilandia",
+  "owner": { "name": "Alezihh", "url": "https://github.com/Alezihh" },
+  "description": "Plugins do Nuvilandia, o escritório virtual em pixel art das suas sessões do Claude Code.",
+  "version": "1.0.0",
+  "plugins": [
+    {
+      "name": "nuvilandia",
+      "source": "./mod/nuvilandia",
+      "description": "Mod do Nuvilandia: uso do plano (5h e semanal) para o escritório, aviso embaixo do prompt quando outra sessão precisa de você e o comando /nuvilandia.",
+      "category": "productivity"
+    },
+    {
+      "name": "nuvilandia-permissoes",
+      "source": "./mod/nuvilandia-permissoes",
+      "description": "Aprovar ou recusar pelo Nuvilandia os pedidos de permissão do Claude Code e responder as perguntas do agente (hook PermissionRequest).",
+      "category": "productivity"
+    },
+    {
+      "name": "nuvilandia-mensagens",
+      "source": "./mod/nuvilandia-mensagens",
+      "description": "Mandar mensagens pelo Nuvilandia: o que você digita no escritório entra na sessão como se você tivesse digitado no terminal.",
+      "category": "productivity"
+    }
+  ]
+}

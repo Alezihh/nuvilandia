@@ -1,0 +1,11 @@
+{
+  "name": "nuvilandia",
+  "displayName": "Nuvilandia",
+  "version": "1.0.0",
+  "description": "Liga a sessão ao Nuvilandia: grava o uso do plano (5h e semanal) para o escritório, avisa embaixo do prompt quando outra sessão precisa de você e adiciona o comando /nuvilandia.",
+  "author": { "name": "Alezihh", "url": "https://github.com/Alezihh" },
+  "homepage": "https://github.com/Alezihh/nuvilandia#readme",
+  "repository": "https://github.com/Alezihh/nuvilandia",
+  "license": "MIT",
+  "keywords": ["nuvilandia", "escritorio", "uso", "rate-limits", "status"]
+}

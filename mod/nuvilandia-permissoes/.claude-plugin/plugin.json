@@ -1,0 +1,11 @@
+{
+  "name": "nuvilandia-permissoes",
+  "displayName": "Nuvilandia: permissões pelo escritório",
+  "version": "1.0.0",
+  "description": "Hook PermissionRequest que deixa aprovar ou recusar pelo Nuvilandia os pedidos de permissão do Claude Code e responder as perguntas do AskUserQuestion; o diálogo continua no terminal e vale o que você responder primeiro.",
+  "author": { "name": "Alezihh", "url": "https://github.com/Alezihh" },
+  "homepage": "https://github.com/Alezihh/nuvilandia#readme",
+  "repository": "https://github.com/Alezihh/nuvilandia",
+  "license": "MIT",
+  "keywords": ["nuvilandia", "permissoes", "hooks"]
+}
