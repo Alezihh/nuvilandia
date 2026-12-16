@@ -15,6 +15,9 @@ do meio (0.**3**.0).
 - **Visual próprio do Nuvilandia.** Logo novo (um prédio sobre uma nuvem) no topo, no ícone do navegador, no ícone
   do app e na imagem de compartilhamento; paletas novas para as salas dos projetos (tons de céu e pastéis), grama
   verde-água e calçadas em cinza frio; e capturas de tela do README refeitas com o visual novo.
+- **Personagens com estilo próprio.** Olhos maiores com um ponto de brilho, bochechas rosadas mais visíveis, contorno
+  colorido (um tom escuro da própria cor no lugar do contorno quase preto) e roupas na paleta do Nuvilandia (tons de
+  céu e pastéis). Os crachás dos subagentes também ganharam as cores novas.
 
 ## [1.0.0] - 2026-12-16
 

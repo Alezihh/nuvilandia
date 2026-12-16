@@ -66,13 +66,14 @@ export const HAIR_FUN = ['#e47aa8', '#5b8fe0', '#8f6ad8', '#3fb3a0', '#e0584e', 
 
 export const EYES = ['#2b2236', '#2b2236', '#4a2f22', '#5a3b22', '#2f5f9e', '#3c7a52'] as const;
 
+// Paleta do Nuvilandia: tons de céu, pastéis e alguns escuros para contraste.
 export const TOP_COLORS = [
-  '#e2604f', '#4a86d8', '#4bab72', '#efb54a', '#8d66cf', '#36b0b0', '#e47aa8', '#3d4352', '#f1efe9',
-  '#8a96a3', '#2f4c7d', '#c9713f', '#76913f', '#e3d3b2', '#f29b72', '#5bc0de', '#b04a5a', '#f2d16b',
+  '#6fb6f2', '#a58cf0', '#5fcfa8', '#ffb27a', '#f28fb8', '#ffd66e', '#3b4a7a', '#f4f6fb', '#7ad3e6',
+  '#c7b8f5', '#2f6fb8', '#ff8f87', '#8fd07a', '#e9dcc6', '#4fa3a5', '#b45f9c', '#56607a', '#ffe9a8',
 ] as const;
-export const SHIRT_COLORS = ['#f4f4f0', '#d3e3f4', '#f3d6de', '#dfe3e8', '#e9f1dc', '#fbf0d6'] as const;
-export const TIE_COLORS = ['#c0392b', '#2f4c7d', '#7b2d44', '#2e7d4f', '#d9a42e', '#5b3a8c', '#3d4352'] as const;
-export const JACKET_COLORS = ['#2f3b55', '#3d4352', '#6b4a35', '#55613b', '#262a33', '#b08a5e', '#7a2f3a', '#4a6a8a'] as const;
+export const SHIRT_COLORS = ['#f7f9ff', '#d6e9fb', '#f6dbe7', '#e3e1f6', '#dcf2e8', '#fdf1d8'] as const;
+export const TIE_COLORS = ['#e2566b', '#2f6fb8', '#7d4cc9', '#2f9e7c', '#f0a93a', '#3b4a7a', '#d0558f'] as const;
+export const JACKET_COLORS = ['#34406b', '#4a5472', '#5a4a7a', '#2f5f6b', '#2a2f45', '#9a86c8', '#6c8fc7', '#7a5a8a'] as const;
 export const LIGHT_ACCENTS = ['#f4f4f0', '#e8e3d6', '#dfe7ef', '#f6e7c8', '#c9ced6'] as const;
 export const BOTTOMS = [
   ['#3f5f8c', 5], ['#2e3e5e', 4], ['#2c2c35', 4], ['#b49c72', 2], ['#6d7480', 2], ['#6e4c38', 1.5],
@@ -91,7 +92,7 @@ export const ACC_COLORS: Record<Accessory, readonly string[]> = {
   earrings: ['#f2c14e', '#d9dde3'],
   bow: ['#e2604f', '#e47aa8', '#efb54a', '#4a86d8', '#8d66cf'],
 };
-const LANYARDS = ['#f2b33d', '#e2604f', '#4a86d8', '#4bab72', '#8d66cf', '#36b0b0'] as const;
+const LANYARDS = ['#7fd4ff', '#ffb27a', '#a58cf0', '#5fcfa8', '#f28fb8', '#ffd66e'] as const;
 
 type Weights<T extends string> = Readonly<Record<T, number>>;
 

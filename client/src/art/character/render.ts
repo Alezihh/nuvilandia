@@ -50,6 +50,7 @@ interface CharPal {
   item: Ramp;
   eyeTop: string;
   eyeBot: string;
+  eyeShine: string;
   blush: string;
   mouth: string;
   mouthOpen: string;
@@ -74,7 +75,8 @@ function paletteOf(a: Appearance): CharPal {
     item: ramp(a.accessoryColor, 0.1),
     eyeTop: dark ? '#ece8f2' : '#1d1826',
     eyeBot: dark ? mix(a.eyes, '#0c0910', 0.55) : mix(a.eyes, '#1d1826', 0.25),
-    blush: mix(a.skin, '#ff7a7a', 0.32),
+    eyeShine: dark ? '#ffffff' : '#f4f6ff',
+    blush: mix(a.skin, '#ff7f9e', 0.42),
     mouth: shade(a.skin, -0.2),
     mouthOpen: '#7a2e35',
     shaved: mix(a.skin, a.hair, 0.42),
@@ -641,6 +643,8 @@ function drawHead(dc: Dc): void {
     S: p.skin.dk,
     L: p.skin.lt,
     e: closed ? p.skin.base : half ? shade(p.skin.base, -0.16) : p.eyeTop,
+    // brilho do olho (estilo Nuvilandia: olhos de 2 px com um ponto de luz)
+    h: closed ? p.skin.base : half ? shade(p.skin.base, -0.16) : p.eyeShine,
     E: closed ? shade(p.skin.base, -0.3) : half ? pupil : p.eyeBot,
     b: p.blush,
     m: r.mouth === 'open' || r.mouth === 'wide' ? p.mouthOpen : dc.a.look === 'f' ? mix(p.mouth, '#c0505a', 0.25) : p.mouth,
@@ -652,7 +656,7 @@ function drawHead(dc: Dc): void {
   if (r.eyes === 'happy' && r.view !== 'up') {
     // Olhos de riso: arco "^" de 3 px no lugar de cada olho (a pupila vira pele).
     const ink = mix(p.skin.base, '#1d1826', 0.7);
-    for (const cx of r.view === 'down' ? [4, 9] : [3]) {
+    for (const cx of r.view === 'down' ? [4, 10] : [3]) {
       dc.b.set(ox + cx, oy + 6, ink);
       dc.b.set(ox + cx, oy + 7, p.skin.base);
       dc.b.set(ox + cx - 1, oy + 7, ink);
@@ -1618,7 +1622,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     b.set(kx + 1 + r.lean, ky + r.ub, POPCORN_PAL.y);
   }
 
-  b.outline();
+  b.outline(undefined, true);
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);
   return { buf: b, ax: CHAR_AX, ay: CHAR_AY };
 }

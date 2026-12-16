@@ -1,7 +1,7 @@
 // Buffer de pixels RGBA puro (sem DOM): toda a arte é composta aqui e só no fim vira canvas.
 // Isso permite gerar sprites (e testá-los) em Node, contornar sem getImageData e manter o
 // desenho determinístico.
-import { outlineFor, parseColor, type RGBA } from './color';
+import { outlineFor, outlineSoftFor, parseColor, type RGBA } from './color';
 
 /** Paleta de um template ASCII: caractere -> cor (ausente/undefined = não desenha). */
 export type Palette = Readonly<Record<string, string | undefined>>;
@@ -237,9 +237,9 @@ export class PixelBuf {
   /**
    * Contorno automático de 1px (vizinhança 4) ao redor dos pixels opacos: usa uma versão escura da
    * cor vizinha mais escura, puxada para o cinza-azulado padrão (nunca preto puro).
-   * `only` restringe a uma região (x, y, w, h).
+   * `only` restringe a uma região (x, y, w, h). `soft`: contorno dos personagens (mais colorido, menos escuro).
    */
-  outline(only?: { x: number; y: number; w: number; h: number }): void {
+  outline(only?: { x: number; y: number; w: number; h: number }, soft = false): void {
     const { w, h } = this;
     const src = this.data.slice();
     const x0 = only ? Math.max(0, only.x) : 0;
@@ -267,7 +267,7 @@ export class PixelBuf {
         tryN(x + 1, y);
         tryN(x, y + 1);
         if (best < 0) continue;
-        const [r, g, b] = parseColor(outlineFor(src[best], src[best + 1], src[best + 2]));
+        const [r, g, b] = parseColor((soft ? outlineSoftFor : outlineFor)(src[best], src[best + 1], src[best + 2]));
         this.data[i] = r;
         this.data[i + 1] = g;
         this.data[i + 2] = b;

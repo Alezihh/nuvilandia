@@ -218,3 +218,17 @@ export function outlineFor(r: number, g: number, b: number): string {
   }
   return v;
 }
+
+/** Contorno suave dos personagens do Nuvilandia: um tom escuro da própria cor, só levemente puxado para o índigo. */
+export const OUTLINE_SOFT = '#2e2852';
+const softCache = new Map<number, string>();
+
+export function outlineSoftFor(r: number, g: number, b: number): string {
+  const key = (r << 16) | (g << 8) | b;
+  let v = softCache.get(key);
+  if (!v) {
+    v = mix(shade(toHex(r, g, b), -0.46), OUTLINE_SOFT, 0.22);
+    softCache.set(key, v);
+  }
+  return v;
+}

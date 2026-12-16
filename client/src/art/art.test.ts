@@ -96,7 +96,7 @@ describe('appearanceFromSeed', () => {
 
 describe('templates de cabeça e cabelo', () => {
   const allowedHair = new Set('.ohHdDzka');
-  const allowedHead = new Set('.sSLeEbmr');
+  const allowedHead = new Set('.sSLeEbmrh');
   it('têm linhas de mesmo comprimento e só caracteres conhecidos', () => {
     for (const tpl of Object.values(HEAD_BASE)) {
       for (const row of tpl.rows) {
@@ -892,10 +892,10 @@ describe('editor do personagem (arte)', () => {
   it('as cores da parte de cima e do acessório dependem do estilo', () => {
     const a = appearanceFromSeed(1);
     const shirt = editorOptions({ ...a, topStyle: 'shirt_tie' });
-    expect(shirt.top).toContain('#f4f4f0');
-    expect(shirt.top).not.toContain('#e2604f');
-    expect(shirt.topAccent).toContain('#c0392b');
-    expect(editorOptions({ ...a, topStyle: 'jacket' }).top).toContain('#2f3b55');
+    expect(shirt.top).toContain('#f7f9ff');
+    expect(shirt.top).not.toContain('#6fb6f2');
+    expect(shirt.topAccent).toContain('#e2566b');
+    expect(editorOptions({ ...a, topStyle: 'jacket' }).top).toContain('#34406b');
     expect(editorOptions({ ...a, accessory: 'sunglasses' }).accessoryColor).toEqual(['#22232b']);
     expect(editorOptions(a).eyes.length).toBe(new Set(editorOptions(a).eyes).size);
   });
@@ -911,10 +911,10 @@ describe('editor do personagem (arte)', () => {
   });
 
   it('fitToOptions: depois de trocar o estilo, a cor fora da paleta nova cai na primeira dela', () => {
-    const a = { ...appearanceFromSeed(1), topStyle: 'shirt_tie' as const, top: '#e2604f', topAccent: '#e2604f' };
-    expect(fitToOptions(a)).toMatchObject({ top: '#f4f4f0', topAccent: '#c0392b' });
-    const ok = { ...appearanceFromSeed(1), topStyle: 'tshirt' as const, top: '#e2604f' };
-    expect(fitToOptions(ok).top).toBe('#e2604f');
-    expect(fitToOptions({ ...ok, accessory: 'sunglasses', accessoryColor: '#e2604f' }).accessoryColor).toBe('#22232b');
+    const a = { ...appearanceFromSeed(1), topStyle: 'shirt_tie' as const, top: '#6fb6f2', topAccent: '#6fb6f2' };
+    expect(fitToOptions(a)).toMatchObject({ top: '#f7f9ff', topAccent: '#e2566b' });
+    const ok = { ...appearanceFromSeed(1), topStyle: 'tshirt' as const, top: '#6fb6f2' };
+    expect(fitToOptions(ok).top).toBe('#6fb6f2');
+    expect(fitToOptions({ ...ok, accessory: 'sunglasses', accessoryColor: '#6fb6f2' }).accessoryColor).toBe('#22232b');
   });
 });
