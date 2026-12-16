@@ -4,8 +4,8 @@
    Identidade: detalhes "em pixel" (pontos de status quadrados, barras segmentadas de uso, ícones em pixels). */
 
 .ui-root {
-  --ui-bg: rgba(18, 21, 29, 0.85);
-  --ui-bg-solid: rgba(20, 24, 33, 0.97);
+  --ui-bg: rgba(17, 20, 36, 0.86);
+  --ui-bg-solid: rgba(19, 23, 40, 0.97);
   --ui-bg-soft: rgba(255, 255, 255, 0.035);
   --ui-bg-hover: rgba(255, 255, 255, 0.06);
   --ui-line: rgba(160, 176, 210, 0.13);

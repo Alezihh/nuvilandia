@@ -131,7 +131,7 @@ function paintTile(b: PixelBuf, kind: FloorKind, tx: number, ty: number, o: Floo
       break;
     }
     case 'grass': {
-      const g = ramp('#6cab57', 0.045);
+      const g = ramp('#5aa88a', 0.045);
       const n = noise(tx * TILE, ty * TILE, 48, o.seed + 5);
       const base = mix(g.dk, g.lt, n);
       b.rect(0, 0, TILE, TILE, base);
@@ -267,9 +267,9 @@ function paintMarble(b: PixelBuf, x0: number, y0: number, seed: number): void {
   }
 }
 
-const WALK_TONES = ['#d3cdc2', '#cfc8bc', '#d8d2c8'] as const;
+const WALK_TONES = ['#cfd3dc', '#cbcfd9', '#d5d9e2'] as const;
 /** [tom][0 normal, 1 junta, 2 borda clara, 3 mancha]. */
-const WALK: readonly (readonly RGBA[])[] = WALK_TONES.map((t) => [t, '#b8b1a5', shade(t, 0.03), shade(t, -0.05)].map(rgba));
+const WALK: readonly (readonly RGBA[])[] = WALK_TONES.map((t) => [t, '#b3b8c4', shade(t, 0.03), shade(t, -0.05)].map(rgba));
 
 /** Calçada de placas 16x8 em fileiras desencontradas. */
 function paintSidewalk(b: PixelBuf, x0: number, y0: number, seed: number): void {

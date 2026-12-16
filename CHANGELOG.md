@@ -10,6 +10,12 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Alterado
+
+- **Visual próprio do Nuvilandia.** Logo novo (um prédio sobre uma nuvem) no topo, no ícone do navegador, no ícone
+  do app e na imagem de compartilhamento; paletas novas para as salas dos projetos (tons de céu e pastéis), grama
+  verde-água e calçadas em cinza frio; e capturas de tela do README refeitas com o visual novo.
+
 ## [1.0.0] - 2026-12-16
 
 ### Adicionado

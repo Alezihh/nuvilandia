@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/public/assets/brand/logo-mark@4x.png" width="96" alt="Logo de Nuvilandia : un petit immeuble en pixel art" />
+  <img src="client/public/assets/brand/logo-mark@4x.png" width="96" alt="Logo de Nuvilandia : un immeuble sur un nuage, en pixel art" />
 </p>
 
 <h1 align="center">Nuvilandia</h1>

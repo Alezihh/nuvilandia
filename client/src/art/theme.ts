@@ -1,18 +1,18 @@
-// Temas de sala (puros): paletas claras e bem distintas. Sementes consecutivas (slots vizinhos)
+// Temas de sala (puros): paletas do Nuvilandia (tons de céu, pastéis), claras e bem distintas. Sementes consecutivas (slots vizinhos)
 // recebem temas diferentes; a ordem da lista alterna famílias de cor de propósito.
 import type { RoomTheme } from './api';
 
 const THEMES: readonly RoomTheme[] = [
-  { carpet: '#c9d1dc', carpet2: '#bdc6d3', wall: { base: '#eef1f4', trim: '#9fb0c4', pattern: 'plain' }, accent: '#3f7fd8', deskVariant: 'white', chairVariant: 'blue' },
-  { carpet: '#dbcfba', carpet2: '#d0c2ab', wall: { base: '#f6f0e5', trim: '#b99f7a', pattern: 'stripes' }, accent: '#ec8a3c', deskVariant: 'wood', chairVariant: 'black' },
-  { carpet: '#c4cfbb', carpet2: '#b8c5af', wall: { base: '#f1f3ea', trim: '#93a487', pattern: 'wood_panel' }, accent: '#4cae6a', deskVariant: 'wood', chairVariant: 'green' },
-  { carpet: '#cdc8de', carpet2: '#c2bbd5', wall: { base: '#f3f1f8', trim: '#a59cc4', pattern: 'plain' }, accent: '#8d66cf', deskVariant: 'white', chairVariant: 'gray' },
-  { carpet: '#e4cdbe', carpet2: '#dbc1b0', wall: { base: '#f8f1eb', trim: '#c99a83', pattern: 'plain' }, accent: '#e2604f', deskVariant: 'wood', chairVariant: 'red' },
-  { carpet: '#bfd9d2', carpet2: '#b2cfc7', wall: { base: '#eef6f4', trim: '#7fb3a6', pattern: 'stripes' }, accent: '#36b0b0', deskVariant: 'white', chairVariant: 'green' },
-  { carpet: '#aab1bd', carpet2: '#9fa7b4', wall: { base: '#e8eaee', trim: '#6d7583', pattern: 'brick' }, accent: '#f2c14e', deskVariant: 'dark', chairVariant: 'black' },
-  { carpet: '#e0cad2', carpet2: '#d6bdc6', wall: { base: '#f9f2f4', trim: '#c08ea0', pattern: 'stripes' }, accent: '#e47aa8', deskVariant: 'white', chairVariant: 'black' },
-  { carpet: '#c0d2e7', carpet2: '#b3c7e0', wall: { base: '#eef4fa', trim: '#8aa6c8', pattern: 'wood_panel' }, accent: '#5b8fe0', deskVariant: 'wood', chairVariant: 'blue' },
-  { carpet: '#d1c5b8', carpet2: '#c5b8aa', wall: { base: '#f4efe8', trim: '#8a6a52', pattern: 'wood_panel' }, accent: '#c9713f', deskVariant: 'dark', chairVariant: 'gray' },
+  { carpet: '#c8dcf2', carpet2: '#bcd2ec', wall: { base: '#f2f7fd', trim: '#8fb2dd', pattern: 'stripes' }, accent: '#4a9be8', deskVariant: 'white', chairVariant: 'blue' },
+  { carpet: '#d6cfee', carpet2: '#cbc3e8', wall: { base: '#f6f3fd', trim: '#a798d6', pattern: 'plain' }, accent: '#9b7be0', deskVariant: 'white', chairVariant: 'gray' },
+  { carpet: '#c6e6da', carpet2: '#b8ddd0', wall: { base: '#f1faf6', trim: '#7cbfa6', pattern: 'wood_panel' }, accent: '#3fbf93', deskVariant: 'wood', chairVariant: 'green' },
+  { carpet: '#f0d5c6', carpet2: '#e9c8b7', wall: { base: '#fdf4ef', trim: '#d9a184', pattern: 'plain' }, accent: '#f08a5d', deskVariant: 'wood', chairVariant: 'red' },
+  { carpet: '#a9b6cc', carpet2: '#9dabc3', wall: { base: '#e6ebf3', trim: '#6a7a98', pattern: 'brick' }, accent: '#ffd36b', deskVariant: 'dark', chairVariant: 'black' },
+  { carpet: '#ecd0dc', carpet2: '#e4c2d1', wall: { base: '#fcf3f7', trim: '#cf91ab', pattern: 'stripes' }, accent: '#ea7aa9', deskVariant: 'white', chairVariant: 'black' },
+  { carpet: '#ece2bd', carpet2: '#e4d7ae', wall: { base: '#fcf9ec', trim: '#c9b46f', pattern: 'wood_panel' }, accent: '#e8b93c', deskVariant: 'wood', chairVariant: 'gray' },
+  { carpet: '#c3e3ee', carpet2: '#b5d9e7', wall: { base: '#f0f9fc', trim: '#74b5cd', pattern: 'stripes' }, accent: '#2fb3d6', deskVariant: 'white', chairVariant: 'blue' },
+  { carpet: '#cfd0e0', carpet2: '#c4c5d8', wall: { base: '#f3f3f9', trim: '#9093b6', pattern: 'plain' }, accent: '#6f74d8', deskVariant: 'dark', chairVariant: 'gray' },
+  { carpet: '#ddd3c4', carpet2: '#d3c7b6', wall: { base: '#f8f4ee', trim: '#a8916f', pattern: 'wood_panel' }, accent: '#c98a4a', deskVariant: 'wood', chairVariant: 'black' },
 ];
 
 export const THEME_COUNT = THEMES.length;
