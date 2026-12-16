@@ -18,6 +18,9 @@ do meio (0.**3**.0).
 - **Personagens com estilo próprio.** Olhos maiores com um ponto de brilho, bochechas rosadas mais visíveis, contorno
   colorido (um tom escuro da própria cor no lugar do contorno quase preto) e roupas na paleta do Nuvilandia (tons de
   céu e pastéis). Os crachás dos subagentes também ganharam as cores novas.
+- **Móveis com a cara do Nuvilandia.** Madeira clara (bétula) nas mesas e no piso do lounge, mesas com cantos
+  arredondados, mesa escura em índigo, vasos de cerâmica azul-céu, folhagem verde-água, sofá lavanda com almofadas
+  amarelas, pufes pastel, armários da copa azul-claros, máquina de lanches azul e cadeiras e canecas nas cores novas.
 
 ## [1.0.0] - 2026-12-16
 

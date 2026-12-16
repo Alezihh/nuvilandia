@@ -26,13 +26,13 @@ function deskMats(variant: string | undefined): DeskMats {
     case 'white':
       return { top: M.white, edge: ramp('#d7d6d1', 0.05), legs: M.steel, ped: ramp('#dcdbd6', 0.05) };
     case 'dark':
-      return { top: M.walnut, edge: ramp('#5f4535', 0.06), legs: M.graphite, ped: ramp('#5a4334', 0.06) };
+      return { top: M.walnut, edge: ramp('#3a3e63', 0.06), legs: M.graphite, ped: ramp('#3d4166', 0.06) };
     default:
       return { top: M.oak, edge: M.oakDark, legs: ramp('#e9e8e4', 0.05), ped: ramp('#e6e4de', 0.05) };
   }
 }
 
-const MUG_COLORS = ['#e2604f', '#3f7fd8', '#f2c14e', '#4cae6a', '#f4f2ee', '#8d66cf'] as const;
+const MUG_COLORS = ['#7fd4ff', '#a58cf0', '#ffd66e', '#5fcfa8', '#f7f9ff', '#f28fb8'] as const;
 
 /** Sombra de contato da mesa e sombra do vão sob o tampo (compostas por baixo, após o contorno). */
 function deskShadow(b: PixelBuf): void {
@@ -70,6 +70,8 @@ function deskBody(s: BufSprite, m: DeskMats, seed: number, back: boolean): void 
   b.hline(0, 31, 6, m.edge.base);
   b.hline(0, 31, 7, m.edge.dk);
   b.set(0, 6, m.edge.lt);
+  // Nuvilandia: tampo com cantos arredondados (o contorno acompanha a curva).
+  for (const [x, y] of [[0, -6], [31, -6], [0, 7], [31, 7]] as const) b.clear(x, y);
 }
 
 /** Objetos sobre a mesa (variações por semente). Retorna o retângulo da tela principal e o da secundária. */
@@ -197,11 +199,11 @@ export function deskBack(variant: string | undefined, seed: number): BufFurnitur
 // ------------------------------------------------------------------ cadeiras
 
 const CHAIR_COLORS: Readonly<Record<string, string>> = {
-  black: '#41465a',
-  blue: '#3f62a3',
-  red: '#b44a4a',
-  green: '#3f8a62',
-  gray: '#8b929e',
+  black: '#3b4268',
+  blue: '#4f8fe0',
+  red: '#e06a86',
+  green: '#3fae8a',
+  gray: '#9aa3bf',
 };
 
 function chairRamp(variant: string | undefined): Ramp {

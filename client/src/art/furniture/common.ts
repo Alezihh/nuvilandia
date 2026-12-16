@@ -6,7 +6,7 @@ import { M, contact, foliage, frontFace, glass, monitorBack, mug, papers, pick, 
 
 // ------------------------------------------------------------------ copa
 
-const CAB = ramp('#d8b98f', 0.06);
+const CAB = ramp('#c9dff2', 0.06);
 const TOP = ramp('#eceae5', 0.04);
 
 /** Remove o contorno lateral (x = -1 e x = 16) para módulos que se encaixam lado a lado. */
@@ -178,7 +178,7 @@ export function fridge(): BufFurniture {
 export function vendingMachine(): BufFurniture {
   const s = floorSheet(1, 1, 24);
   const b = s.buf;
-  const m = ramp('#c94a52', 0.07);
+  const m = ramp('#4f8fe0', 0.07);
   topFace(b, 0, -23, 16, 3, m);
   frontFace(b, 0, -20, 16, 36, m);
   b.vline(0, -20, 15, m.lt);
@@ -235,7 +235,7 @@ export function cafeTable(): BufFurniture {
   return { base: s };
 }
 
-const CAFE_SEAT = ramp('#e0a84a', 0.07);
+const CAFE_SEAT = ramp('#7fc8e8', 0.07);
 
 export function cafeChair(variant: string | undefined): BufFurniture {
   const v = variant ?? 'down';
@@ -288,8 +288,8 @@ export function cafeChair(variant: string | undefined): BufFurniture {
 
 // ------------------------------------------------------------------ lounge
 
-const SOFA = ramp('#5b7fbd', 0.07);
-const PILLOW = ramp('#ee8d3e', 0.07);
+const SOFA = ramp('#8b7fd6', 0.07);
+const PILLOW = ramp('#ffd66e', 0.07);
 
 function pillow(b: PixelBuf, x: number, y: number): void {
   b.rect(x, y, 6, 5, PILLOW.base);
@@ -544,7 +544,7 @@ export function pingpongTable(): BufFurniture {
   return { base: s };
 }
 
-const BEANBAG: Readonly<Record<string, string>> = { red: '#d65454', blue: '#4f78c8', yellow: '#e8b83f', green: '#4fae6a' };
+const BEANBAG: Readonly<Record<string, string>> = { red: '#f28fb8', blue: '#7fb7e3', yellow: '#ffd66e', green: '#5fcfa8' };
 
 export function beanbag(variant: string | undefined): BufFurniture {
   const m = ramp(BEANBAG[variant ?? 'red'] ?? BEANBAG.red, 0.08);
