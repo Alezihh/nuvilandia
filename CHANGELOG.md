@@ -30,6 +30,10 @@ do meio (0.**3**.0).
   arredondados, mesa escura em índigo, vasos de cerâmica azul-céu, folhagem verde-água, sofá lavanda com almofadas
   amarelas, pufes pastel, armários da copa azul-claros, máquina de lanches azul e cadeiras e canecas nas cores novas.
 
+### Corrigido
+
+- A janela "Meu personagem" agora rola em telas baixas, com Salvar e Cancelar sempre à vista no pé.
+
 ## [1.0.0] - 2026-12-16
 
 ### Adicionado
