@@ -681,6 +681,26 @@ A escolha fica em `~/.nuvilandia/names.json` e some depois de 60 dias sem uso do
 terminal: o lápis só aparece com o terminal ligado (sem `NUVILANDIA_TERMINAL=0`) e o acesso local, isto
 é, com o Nuvilandia acessível apenas pelo próprio computador e aberto por `http://localhost`.
 
+### Jogar com o seu personagem
+
+Você também pode entrar no escritório. Clique no **controle** no topo (ou aperte **J**): na primeira vez abre a janela
+**Meu personagem** (nome e aparência, com as mesmas peças do editor dos agentes). Depois, o seu personagem sai do
+elevador da recepção com o crachá **VOCÊ**.
+
+- **Andar:** WASD ou setas (Shift corre). Um clique no chão leva até lá.
+- **E (interagir)** com o que estiver perto (a dica aparece sobre a sua cabeça):
+  - **Falar com um agente:** ele acena e abre o painel dele, onde dá para mandar mensagem e **aprovar ou recusar
+    pedidos de permissão** ("Ver o pedido de…" quando ele espera por você).
+  - **Pegar um café, água ou lanche** nas máquinas da copa (E longe de tudo guarda o que está na mão).
+  - **Sentar** em sofás, poltronas, pufes, bancos e cadeiras do café (andar levanta).
+  - **Sair pelo elevador**, ou **J** de novo.
+- **Meu personagem** e **Parar de jogar** ficam na barra que aparece no topo enquanto você joga.
+
+O personagem fica salvo neste navegador e só você o vê. Durante o jogo, as setas e o WASD andam com ele em vez de mover
+a câmera.
+
+<p align="center"><img src="docs/screenshots/play.png" width="570" alt="Modo Jogar: o personagem Alexandre, com o crachá VOCÊ, perto do agente Ricardo na recepção, com a dica 'E Falar com Ricardo' e a barra de controles no topo" /></p>
+
 ### Codex
 
 As sessões do Codex (CLI ou app) aparecem como as do Claude Code: personagem, sala do projeto, atividade, tarefas,

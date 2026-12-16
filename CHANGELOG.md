@@ -10,6 +10,14 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Modo Jogar: o seu personagem dentro do escritório.** Botão do controle no topo (ou tecla **J**): crie o seu
+  personagem (nome e aparência, salvos neste navegador) e ele sai do elevador com o crachá **VOCÊ**. Ande com WASD ou
+  setas (Shift corre) ou com um clique no chão, e use **E** para interagir com o que está perto: falar com um agente
+  (abre o painel dele, com mensagem e aprovação de pedidos), pegar café, água ou lanche, sentar em sofás e bancos e
+  sair pelo elevador.
+
 ### Alterado
 
 - **Visual próprio do Nuvilandia.** Logo novo (um prédio sobre uma nuvem) no topo, no ícone do navegador, no ícone

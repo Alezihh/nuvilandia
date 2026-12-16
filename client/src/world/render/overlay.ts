@@ -4,6 +4,7 @@
 // Organização: tudo o que flutua (placas, pílulas, balões, etiquetas) disputa espaço na tela.
 // Os itens são POSICIONADOS em ordem decrescente de prioridade (quem chega depois desvia, vira
 // só o ícone ou é descartado) e DESENHADOS em ordem crescente (o mais importante fica por cima).
+import { PLAYER_ID } from '../sim/player';
 import { TILE } from '../../art/api';
 import type { WorldOptions } from '../api';
 import type { Camera } from '../camera';
@@ -843,7 +844,7 @@ export class Overlay {
   /** Mini-balões das conversas (só emoji). */
   private drawChats(now: number): void {
     const { ctx } = this;
-    for (const ch of this.sim.chars.values()) {
+    for (const ch of this.sim.people()) {
       if (!ch.chatEmoji || now > ch.chatUntil) continue;
       const head = this.renderer.heads.get(ch.id);
       if (!head || !head.visible) continue;
@@ -910,7 +911,7 @@ export class Overlay {
     const nameW = this.measure(LABEL_FONT, ch.info.name);
     const chipW = acc ? 13 : 0;
     const visitor = ch === this.sim.visitor;
-    const badgeW = visitor ? this.measure(BADGE_FONT, visitorBadge()) + 7 : ch.info.kind === 'sub' && !l.compact ? this.measure(BADGE_FONT, 'SUB') + 7 : 0;
+    const badgeW = visitor ? this.measure(BADGE_FONT, visitorBadge(ch.id)) + 7 : ch.info.kind === 'sub' && !l.compact ? this.measure(BADGE_FONT, 'SUB') + 7 : 0;
     const tool = l.compact ? undefined : toolBadge(ch.info.provider, acc?.name);
     const codexW = tool ? this.measure(BADGE_FONT, tool) + 7 : 0;
     return { nameW, chipW, badgeW, codexW };
@@ -990,7 +991,7 @@ export class Overlay {
       ctx.fill();
       ctx.font = BADGE_FONT;
       ctx.fillStyle = '#2a2000';
-      ctx.fillText(ch === this.sim.visitor ? visitorBadge() : 'SUB', cx + 3.5, y + h / 2 + 0.5);
+      ctx.fillText(ch === this.sim.visitor ? visitorBadge(ch.id) : 'SUB', cx + 3.5, y + h / 2 + 0.5);
       cx += badgeW + 3;
     } else if (sub) {
       // selo compacto: pontinho na cor do crachá
@@ -1017,7 +1018,7 @@ export function sayIcon(text: string): string {
   return m ? m[0] : '💬';
 }
 
-/** Selo da etiqueta do visitante (cena Visita), no lugar do "SUB". */
-export function visitorBadge(): string {
-  return tr('visitante').toLocaleUpperCase();
+/** Selo da etiqueta do visitante (cena Visita) ou do meu personagem (modo Jogar), no lugar do "SUB". */
+export function visitorBadge(id?: string): string {
+  return (id === PLAYER_ID ? tr('você') : tr('visitante')).toLocaleUpperCase();
 }

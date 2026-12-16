@@ -664,6 +664,26 @@ The choice is stored in `~/.nuvilandia/names.json` and goes away after 60 days w
 terminal: the pencil only shows up with the terminal on (without `NUVILANDIA_TERMINAL=0`) and local access, that
 is, with Nuvilandia reachable only from the computer it runs on and opened through `http://localhost`.
 
+### Play as your character
+
+You can step into the office too. Click the **gamepad** at the top (or press **J**): the first time, the **My
+character** window opens (name and look, with the same parts as the agent editor). Then your character walks out of the
+reception elevator wearing a **YOU** badge.
+
+- **Walk:** WASD or arrow keys (Shift runs). Clicking the floor walks there.
+- **E (interact)** with what's nearby (the hint shows above your head):
+  - **Talk to an agent:** they wave and their panel opens, where you can send a message and **approve or deny
+    permission requests** ("See …'s request" when they're waiting on you).
+  - **Grab a coffee, water or a snack** at the kitchen machines (E away from everything puts it away).
+  - **Sit** on sofas, armchairs, beanbags, benches and café chairs (walking stands you up).
+  - **Leave through the elevator**, or press **J** again.
+- **My character** and **Stop playing** are on the bar shown at the top while you play.
+
+Your character is saved in this browser and only you see it. While playing, arrows and WASD move your character
+instead of the camera.
+
+<p align="center"><img src="docs/screenshots/play.png" width="570" alt="Play mode: the character Alexandre, with a YOU badge, next to the agent Ricardo in the reception, with the hint 'E Talk to Ricardo' and the controls bar at the top" /></p>
+
 ### Codex
 
 Codex sessions (CLI or app) show up like Claude Code's: character, project room, activity, tasks,

@@ -689,6 +689,14 @@ La elección queda en `~/.nuvilandia/names.json` y se borra después de 60 días
 mismo bloqueo que la terminal: el lápiz solo aparece con la terminal activada (sin `NUVILANDIA_TERMINAL=0`) y el acceso
 local, es decir, con Nuvilandia accesible únicamente desde la propia computadora y abierto por `http://localhost`.
 
+### Jugar con tu personaje
+
+Tú también puedes entrar en la oficina: haz clic en el **mando** de arriba (o pulsa **J**). La primera vez se abre
+**Mi personaje** (nombre y apariencia). Camina con WASD o flechas (Shift corre) o con un clic en el suelo, y pulsa
+**E** para interactuar con lo que esté cerca: hablar con un agente (abre su panel, donde puedes enviar mensajes y
+**aprobar solicitudes de permiso**), tomar un café, agua o un snack, sentarte o salir por el ascensor. **J** sale del
+juego. El personaje se guarda en este navegador y solo tú lo ves.
+
 ### Codex
 
 Las sesiones de Codex (CLI o app) aparecen como las de Claude Code: personaje, sala del proyecto, actividad, tareas,

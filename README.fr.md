@@ -689,6 +689,15 @@ Le choix est enregistré dans `~/.nuvilandia/names.json` et disparaît après 60
 a le même verrou que le terminal : le crayon n'apparaît qu'avec le terminal activé (sans `NUVILANDIA_TERMINAL=0`) et
 l'accès local, c'est-à-dire avec Nuvilandia accessible uniquement depuis l'ordinateur lui-même et ouvert via `http://localhost`.
 
+### Jouer avec votre personnage
+
+Vous pouvez aussi entrer dans le bureau : cliquez sur la **manette** en haut (ou appuyez sur **J**). La première fois,
+la fenêtre **Mon personnage** s’ouvre (nom et apparence). Marchez avec WASD ou les flèches (Maj pour courir) ou d’un
+clic sur le sol, et appuyez sur **E** pour interagir avec ce qui est proche : parler à un agent (son panneau s’ouvre,
+où vous pouvez envoyer un message et **approuver les demandes d’autorisation**), prendre un café, de l’eau ou un
+en-cas, vous asseoir ou sortir par l’ascenseur. **J** quitte le jeu. Le personnage est enregistré dans ce navigateur et
+vous seul le voyez.
+
 ### Codex
 
 Les sessions Codex (CLI ou app) apparaissent comme celles de Claude Code : personnage, salle du projet, activité,

@@ -18,6 +18,7 @@ import { Overlay } from './render/overlay';
 import { Renderer } from './render/renderer';
 import { Sim, type VisitLight } from './sim/sim';
 import { NO_INTENT, VISITOR_ID, visitorInfo, type VisitorIntent } from './sim/visitor';
+import { actionLabel, newPlayerState, PLAYER_ID, playerAction, playerInfo, playerUse } from './sim/player';
 import { SoundCues } from './sound-cues';
 import { ACTIVE_GRACE_MS, frameCapFor, sleepsBetweenFrames } from './pacing';
 
@@ -55,6 +56,9 @@ export interface CreateWorldOptions {
 export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: CreateWorldOptions = {}): WorldApi & { debug: WorldDebug; visit: VisitWorld } {
   let options: WorldOptions = { ...DEFAULT_WORLD_OPTIONS };
   const visitMode = !!o.visit;
+  /** Modo Jogar: o meu personagem no escritório (null = fora). */
+  let playMe: Parameters<NonNullable<WorldApi['play']>['start']>[0] | null = null;
+  const playCbs = new Set<(active: boolean) => void>();
   const camera = new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
   let sim = new Sim(art, () => options, undefined, { visit: visitMode, cars: !visitMode });
@@ -247,12 +251,34 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const followVisitor = () => {
     if (!sim.visitor) return;
     userMoved = true;
-    camera.follow = VISITOR_ID;
+    camera.follow = sim.visitor.id;
+  };
+  /** Jogar: um toque num agente abre o painel dele; no chão, o meu personagem anda até lá. */
+  const playClick = (hit: Hit, at: { x: number; y: number }) => {
+    if (hit?.type === 'agent' && hit.id !== PLAYER_ID) return setSelection(hit);
+    const w = camera.screenToWorld(at.x, at.y);
+    if (sim.visitorWalkTo(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) followVisitor();
+  };
+  const playStop = () => {
+    if (!playMe) return;
+    playMe = null;
+    sim.setVisitor(null, Date.now());
+    sim.player = null;
+    if (camera.follow === PLAYER_ID) camera.follow = null;
+    playCbs.forEach((cb) => cb(false));
+  };
+  const playEnter = (): boolean => {
+    if (!playMe || visitMode || playback) return false;
+    const now = Date.now();
+    if (!sim.setVisitor(playerInfo(playMe, now), now)) return false;
+    sim.player = newPlayerState();
+    followVisitor();
+    return true;
   };
 
   const detachInput = attachInput(canvas, camera, {
     pick,
-    click: (hit, at) => (visitMode ? visitClick(hit, at) : setSelection(hit)),
+    click: (hit, at) => (visitMode ? visitClick(hit, at) : playMe && sim.visitor ? playClick(hit, at) : setSelection(hit)),
     doubleClick: (hit) => {
       if (hit?.type === 'agent') {
         setSelection(hit);
@@ -273,7 +299,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     overview: () => overview(true),
     zoomStep,
     active: () => !suspended,
-    keys: () => !visitMode,
+    keys: () => !visitMode && !playMe,
   });
 
   // Arrasto, pinça e hover não passam por interact() a cada movimento: o laço fica a 60 qps enquanto houver entrada.
@@ -370,7 +396,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         } else if (!userMoved) overview(true);
       }
       // visita: andando pelo teclado, a câmera vai junto
-      if (visitMode && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
+      if ((visitMode || playMe) && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== sim.visitor.id) followVisitor();
       const followCh = camera.follow ? sim.person(camera.follow) : undefined;
       if (camera.follow && !followCh) camera.follow = null;
       const cx = camera.x;
@@ -463,9 +489,59 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     cues = new SoundCues(sim, camera);
     lastCols = -1;
     setHover(null);
+    // timelapse: o meu personagem sai; ao vivo de novo, ele volta pelo elevador
+    if (playMe && (playback || !playEnter())) playStop();
+  };
+
+  const play: NonNullable<WorldApi['play']> = {
+    start(me) {
+      if (visitMode || playback) return false;
+      playMe = { ...me };
+      if (!playEnter()) {
+        playMe = null;
+        return false;
+      }
+      wake();
+      playCbs.forEach((cb) => cb(true));
+      return true;
+    },
+    stop: () => playStop(),
+    get active() {
+      return !!playMe;
+    },
+    setIntent(intent) {
+      if (!playMe) return;
+      sim.visitorIntent = { dx: intent.dx, dy: intent.dy, run: intent.run };
+      if (intent.dx || intent.dy) {
+        lastInputAt = performance.now();
+        wake();
+      }
+    },
+    use() {
+      if (!playMe || !sim.player) return;
+      const r = playerUse(sim, sim.player, Date.now(), () => playStop());
+      if (r?.kind === 'talk') setSelection({ type: 'agent', id: r.id });
+      if (r?.kind === 'exit') followVisitor();
+      wake();
+    },
+    hint() {
+      if (!playMe || !sim.player) return null;
+      const a = playerAction(sim, sim.player);
+      if (!a) return null;
+      const h = renderer.heads.get(PLAYER_ID);
+      if (!h || !h.visible) return null;
+      const p = camera.worldToScreen(h.x, h.y - 2);
+      if (p.x < 0 || p.y < 0 || p.x > camera.viewW || p.y > camera.viewH) return null;
+      return { text: actionLabel(a), x: p.x, y: p.y };
+    },
+    onChange(cb) {
+      playCbs.add(cb);
+      return () => playCbs.delete(cb);
+    },
   };
 
   return {
+    play: visitMode ? undefined : play,
     select: (sel, opts) => setSelection(sel, !!opts?.focus),
     getSelection: () => selection,
     onSelect: (cb) => {

@@ -11795,3 +11795,83 @@ html.is-replay #world {
   width: 10px;
   height: 10px;
 }
+
+/* ---------------------------------------------------------------- modo Jogar */
+
+.ui-play-hint {
+  position: absolute;
+  z-index: 30;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 212, 255, 0.45);
+  background: var(--ui-bg-solid);
+  color: var(--ui-text);
+  font: 600 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.ui-play-hint .ui-kbd {
+  color: #0f1a2c;
+  background: #7fd4ff;
+  border-color: #5fb3e0;
+  min-width: 18px;
+  height: 18px;
+}
+
+.ui-play-bar {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  top: calc(var(--top-h) + var(--gap));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(127, 212, 255, 0.35);
+  background: var(--ui-bg);
+  backdrop-filter: blur(8px);
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.ui-play-bar strong {
+  font-family: var(--font-px);
+  color: #7fd4ff;
+  font-size: 14px;
+}
+
+.ui-play-bar .ui-kbd {
+  min-width: 18px;
+  height: 18px;
+}
+
+.ui-play-look {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ui-play-look .ui-btn[aria-pressed='true'] {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
+.ui-play-dialog {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.ui-play-dialog .ui-char {
+  padding: 4px 18px 18px;
+}

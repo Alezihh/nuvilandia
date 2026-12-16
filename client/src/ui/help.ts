@@ -93,6 +93,8 @@ const SHORTCUTS: [string[], string][] = [
   [['['], tr('Mostrar ou ocultar o painel lateral')],
   [[']'], tr('Mostrar ou ocultar o feed de atividade')],
   [['?'], tr('Abrir esta ajuda')],
+  [['J'], tr('Jogar: entrar ou sair do escritório com o seu personagem')],
+  [['E'], tr('Jogando: interagir com o que está perto (falar com um agente, pegar café, sentar, sair)')],
   [['←', '↑', '→', '↓'], tr('Mover a câmera (também W A S D)')],
   [['+', '−'], tr('Aproximar e afastar')],
 ];

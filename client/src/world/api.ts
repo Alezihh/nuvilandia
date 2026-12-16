@@ -63,7 +63,26 @@ export interface SoundCue {
   count?: number;
 }
 
+/** Modo Jogar: o meu personagem andando e interagindo no meu escritório (world/sim/player.ts). */
+export interface PlayWorld {
+  /** Entra com o meu personagem (sai do elevador). false: não deu (timelapse, visita). */
+  start(me: { name: string; look: 'f' | 'm'; parts?: import('../../../shared/appearance').AppearanceParts }): boolean;
+  /** Tira o personagem na hora. */
+  stop(): void;
+  readonly active: boolean;
+  /** Para onde o teclado manda (-1, 0 ou 1 em cada eixo; `run` com Shift). */
+  setIntent(intent: { dx: number; dy: number; run: boolean }): void;
+  /** A tecla E. */
+  use(): void;
+  /** A dica de agora ("Falar com Ana") e onde fica na tela (px CSS), ou null. */
+  hint(): { text: string; x: number; y: number } | null;
+  /** Disparado quando o modo entra ou sai (inclusive pelo elevador). */
+  onChange(cb: (active: boolean) => void): () => void;
+}
+
 export interface WorldApi {
+  /** Modo Jogar (ausente na visita). */
+  readonly play?: PlayWorld;
   /** Seleciona (ou limpa) um agente/sala. `focus` move a câmera até ele. */
   select(sel: Selection, opts?: { focus?: boolean }): void;
   getSelection(): Selection;

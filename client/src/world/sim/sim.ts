@@ -40,6 +40,7 @@ import { countShells, latestShellDone, shellLabel, shellStage, shellWaitSince, s
 import { SpotRegistry } from './spots';
 import type { Step } from './steps';
 import { EXIT_RADIUS, NO_INTENT, stepFree, tileAt, VISITOR_LANYARD, type VisitorIntent } from './visitor';
+import { PLAYER_ID, PLAYER_LANYARD, playerHold, type PlayerState } from './player';
 import { tr } from '../../../../shared/i18n';
 
 /**
@@ -158,6 +159,8 @@ export class Sim {
   visitor: Character | null = null;
   /** Visita: para onde o teclado manda o visitante. */
   visitorIntent: VisitorIntent = { ...NO_INTENT };
+  /** Modo Jogar: o visitante sou eu no meu próprio escritório (sim/player.ts); null na visita. */
+  player: PlayerState | null = null;
   /** Visita: as luzes do prédio (aplicadas a cada snapshot e a cada segundo). */
   visitLight: VisitLight = 'live';
 
@@ -1916,12 +1919,13 @@ export class Sim {
   setVisitor(info: AgentInfo | null, now: number): Character | null {
     const old = this.visitor;
     if (old) for (const e of this.elevators) e.release(old.id, now);
+    if (old) this.spots.releaseAll(old.id);
     this.visitor = null;
     this.visitorIntent = { ...NO_INTENT };
     if (!info) return null;
     let appearance;
     try {
-      appearance = { ...this.art.appearanceFromSeed(info.seed, { look: info.look, sub: false, parts: info.parts }), lanyard: VISITOR_LANYARD };
+      appearance = { ...this.art.appearanceFromSeed(info.seed, { look: info.look, sub: false, parts: info.parts }), lanyard: info.id === PLAYER_ID ? PLAYER_LANYARD : VISITOR_LANYARD };
     } catch {
       return null;
     }
@@ -2011,6 +2015,10 @@ export class Sim {
   private runVisitor(v: Character, dt: number, now: number): void {
     v.animT += dt * 1000;
     if (v.icon && now >= v.iconUntil) v.icon = null;
+    if (v.chatEmoji && now >= v.chatUntil) v.chatEmoji = '';
+    const st = this.player;
+    if (st && playerHold(this, st, now)) return;
+    const held = st?.carry ?? 'none';
     const intent = this.visitorIntent;
     const busy = this.visitorBusy;
     if (!busy && (intent.dx || intent.dy)) {
@@ -2024,7 +2032,7 @@ export class Sim {
       const t = tileAt(v.x, v.y);
       v.tx = t.x;
       v.ty = t.y;
-      v.setPose(r.moved ? (intent.run ? 'run' : 'walk') : 'stand');
+      v.setPose(r.moved ? (intent.run ? 'run' : 'walk') : 'stand', held);
       return;
     }
     if (!v.step) {
@@ -2039,7 +2047,7 @@ export class Sim {
       if (v.arriving && !v.step && !v.queue.length) v.arriving = false;
       return;
     }
-    v.setPose('stand');
+    v.setPose('stand', held);
   }
 
   // =================================================================== aba oculta

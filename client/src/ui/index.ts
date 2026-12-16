@@ -39,6 +39,7 @@ import { TimelapseLauncher } from './timelapse-launcher';
 import { Toasts } from './toasts';
 import { UpdateToaster } from './version';
 import { TopBar } from './topbar';
+import { PlayControls } from './play';
 import { UpdateBanner } from './update';
 import { WorldPopups } from './world/world-popups';
 import { WorldChip } from './world/world-chip';
@@ -195,6 +196,9 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const sound = new SoundControl(ctx);
   const notifier = new Notifier(ctx, sound.board);
   topbar = new TopBar(ctx);
+  // Modo Jogar: o meu personagem andando pelo escritório (botão no topo e tecla J).
+  const playControls = new PlayControls(ctx);
+  topbar.panelGroup.prepend(playControls.button);
   sidebar = new Sidebar(ctx);
   // Terminal interativo (Claude Code de verdade, dentro do navegador): abrir, assumir e encerrar sessões.
   const pty = new PtyPanel(ctx);
