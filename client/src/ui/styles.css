@@ -11901,3 +11901,99 @@ html.is-replay #world {
   font-size: 14px;
   line-height: 1.45;
 }
+
+/* ------------------------------------------------------------------ Vista 3D: prédio em voxel, um andar por empresa */
+.ui-view3d-btn {
+  min-width: 40px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg-soft);
+  color: var(--ui-text, #fff);
+  font: 700 14px/1 "Pixelify Sans", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.ui-view3d-btn:hover { border-color: var(--ui-accent); }
+.ui-view3d-btn.is-active { background: var(--ui-accent); color: #13173a; border-color: var(--ui-accent); }
+
+.ui-view3d {
+  position: fixed;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--ui-bg-solid);
+  border: 1px solid var(--ui-line-strong);
+  box-shadow: 0 10px 30px rgba(10, 14, 40, 0.35);
+}
+.ui-view3d[hidden] { display: none; }
+.ui-view3d__floors { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ui-view3d__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg-soft);
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ui-view3d__chip:hover { border-color: var(--co); }
+.ui-view3d__chip[aria-pressed='true'] { background: var(--co); border-color: var(--co); color: #13173a; font-weight: 700; }
+.ui-view3d__chip[aria-pressed='true'] .ui-view3d__dot { background: #13173a; }
+.ui-view3d__dot { width: 10px; height: 10px; border-radius: 3px; background: var(--co); }
+.ui-view3d__count { font-weight: 700; opacity: 0.75; }
+.ui-view3d__wait { font-weight: 700; color: #13173a; background: #ffd66e; border-radius: 999px; padding: 0 6px; }
+/* Timelapse e modo Jogar são do escritório 2D. */
+#ui.is-3d :is(.ui-btn-timelapse, .ui-btn-play) { display: none; }
+/* O feed cobriria os andares de baixo. */
+#ui.is-3d :is(.ui-feed, .ui-btn-feed) { display: none; }
+
+.ui-co { width: min(640px, calc(100vw - 24px)); max-height: min(86vh, 760px); }
+.ui-co[open] { display: flex; flex-direction: column; }
+.ui-co__body { overflow-y: auto; padding: 4px 18px 12px; }
+.ui-co__h { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.ui-co__list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.ui-co__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ui-bg-soft);
+  border: 1px solid var(--ui-line-strong);
+  box-shadow: inset 4px 0 0 var(--co);
+}
+.ui-co__floor { font: 700 13px/1 "Pixelify Sans", system-ui, sans-serif; min-width: 26px; text-align: center; }
+.ui-co__name, .ui-co__select {
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg-solid);
+  color: inherit;
+  font: inherit;
+}
+.ui-co__colors { display: flex; gap: 4px; }
+.ui-co__swatch { width: 18px; height: 18px; border-radius: 5px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.ui-co__swatch.is-on { border-color: #fff; box-shadow: 0 0 0 1px #13173a; }
+.ui-co__projects { display: flex; flex-direction: column; gap: 6px; }
+.ui-co__project { display: grid; grid-template-columns: 1fr minmax(150px, 220px); align-items: center; gap: 10px; }
+.ui-co__pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-co__foot { display: flex; justify-content: flex-end; padding: 12px 18px 14px; border-top: 1px solid var(--ui-line-strong); }
+@media (max-width: 560px) {
+  .ui-co__row { grid-template-columns: auto 1fr auto auto; }
+  .ui-co__colors { grid-column: 2 / -1; }
+}

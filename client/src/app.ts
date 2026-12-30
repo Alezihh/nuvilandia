@@ -2,9 +2,11 @@
 // idioma ativo, porque vários módulos chamam tr() ao carregar.
 import { loadAccess } from './net/access';
 import { OfficeStore } from './net/store';
-import { createWorld, type WorldApi } from './world';
+import { createWorld, type Selection, type WorldApi } from './world';
 import { createUI } from './ui';
 import type { CitySceneHost } from './ui/world/scene-switch';
+import type { Building3DHost } from './ui/view3d';
+import type { Building3D } from './world3d';
 import type { CityScene } from './world/city';
 import { loadPrefs, migrateLegacyKeys, safeLocalStorage } from './ui/prefs';
 import { setCoreLayout } from './world/constants';
@@ -29,7 +31,8 @@ export function start(): void {
   const uiRoot = document.getElementById('ui') as HTMLElement;
   const world = createWorld(worldCanvas, store);
   const city = cityHost({ world, worldCanvas, uiRoot, mock: store.mock, params, version: () => store.liveSnapshot?.meta.version ?? '' });
-  createUI(uiRoot, store, world, city);
+  const building = building3dHost({ world, worldCanvas, store });
+  createUI(uiRoot, store, world, city, building);
   // O que esta página pode fazer (porta local ou remota com login) chega antes do primeiro snapshot (ou desiste em
   // poucos segundos e fica a regra de antes).
   if (store.mock) store.connect();
@@ -47,7 +50,7 @@ export function start(): void {
   }
 
   // Facilita a depuração pelo console do navegador.
-  Object.assign(window, { nuvilandia: { store, world, city } });
+  Object.assign(window, { nuvilandia: { store, world, city, building } });
 }
 
 /**
@@ -103,5 +106,79 @@ function cityHost(o: { world: WorldApi; worldCanvas: HTMLCanvasElement; uiRoot: 
     escape: () => scene?.escape() ?? false,
     visitOwn: () => scene?.visitOwn(),
     scene: () => scene,
+  };
+}
+
+/**
+ * O prédio 3D (botão 3D): um terceiro canvas por cima do escritório, com o three.js carregado só na primeira vez que
+ * abre. Com o 3D na tela, o escritório 2D para de desenhar.
+ */
+function building3dHost(o: { world: WorldApi; worldCanvas: HTMLCanvasElement; store: OfficeStore }): Building3DHost {
+  let api: Building3D | null = null;
+  let loading: Promise<Building3D> | null = null;
+  let open = false;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'office3d';
+  canvas.hidden = true;
+  o.worldCanvas.after(canvas);
+  const load = (): Promise<Building3D> =>
+    (loading ??= import('./world3d').then((m) => {
+      api = m.createBuilding3D({
+        canvas,
+        store: o.store,
+        onPick: (sel) => onPick(sel),
+        showNames: () => o.world.getOptions().showNames,
+        hidden: (id) => isHidden(id),
+        // parte livre da tela: sem a barra do topo, a barra de andares, o painel lateral e o feed
+        insets: () => {
+          const r = (sel: string) => {
+            const el = document.querySelector<HTMLElement>(sel);
+            if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return null;
+            return el.getBoundingClientRect();
+          };
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const side = r('.ui-sidebar');
+          const feed = r('.ui-feed');
+          const drawer = r('.ui-drawer');
+          return {
+            left: side && side.right > 0 && side.width < W * 0.6 ? side.right : 0,
+            top: Math.max(r('.ui-topbar')?.bottom ?? 0, r('.ui-view3d')?.bottom ?? 0),
+            right: drawer && drawer.left < W && drawer.width < W * 0.6 ? W - drawer.left : 0,
+            bottom: feed && feed.top < H && feed.width > W * 0.3 ? H - feed.top : 0,
+          };
+        },
+      });
+      return api;
+    }));
+  let onPick: (sel: Selection) => void = () => {};
+  let isHidden: (id: string) => boolean = () => false;
+  return {
+    get open() {
+      return open;
+    },
+    async show() {
+      // as placas são desenhadas em textura: a fonte precisa estar carregada antes
+      const [b] = await Promise.all([load(), document.fonts?.load('700 48px "Pixelify Sans"').catch(() => null)]);
+      o.world.play?.stop();
+      open = true;
+      o.world.setSuspended?.(true);
+      o.worldCanvas.hidden = true;
+      b.show();
+      return b;
+    },
+    hide() {
+      open = false;
+      api?.hide();
+      o.worldCanvas.hidden = false;
+      o.world.setSuspended?.(false);
+    },
+    api: () => api,
+    setPick(fn) {
+      onPick = fn;
+    },
+    setHidden(fn) {
+      isHidden = fn;
+    },
   };
 }

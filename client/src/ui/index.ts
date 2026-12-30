@@ -48,6 +48,7 @@ import { WorldSocialNotifier } from './world/away-summary';
 import { worldGate } from './world/world-gate';
 import { worldSectionMode } from './world/world-model';
 import { SceneSwitch, type CitySceneHost } from './world/scene-switch';
+import { View3D, type Building3DHost } from './view3d';
 import { worldSource } from '../net/world';
 import { FreeArea } from './viewport';
 import { tr } from '../../../shared/i18n';
@@ -65,7 +66,7 @@ function isTypingTarget(t: EventTarget | null): boolean {
   return t.isContentEditable || t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
 }
 
-export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost): void {
+export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost, building?: Building3DHost): void {
   const storage = safeLocalStorage();
   let prefs: UiPrefs = loadPrefs(storage);
   let selection: Selection = world.getSelection();
@@ -95,6 +96,8 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   /** Botão Mundo e a ida e volta da cidade (só quando app.ts monta a cena). */
   let scene: SceneSwitch | null = null;
   const inCity = () => !!scene?.inCity;
+  let view3d: View3D | null = null;
+  const in3d = () => !!view3d?.isOpen;
 
   const ctx: UiContext = {
     store,
@@ -140,6 +143,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       uiSelecting = true;
       try {
         world.select(sel, opts);
+        if (in3d()) building?.api()?.setSelection(sel, !!opts?.focus);
       } catch (err) {
         selection = prev;
         applyLayout();
@@ -152,6 +156,12 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       if (selection) ctx.select(selection, { focus: true });
     },
     camera(action) {
+      if (in3d()) {
+        const b = building?.api();
+        if (action === 'overview') b?.overview();
+        else b?.zoomBy(action === 'zoomIn' ? 1.25 : 1 / 1.25);
+        return;
+      }
       if (inCity() && city) {
         if (action === 'overview') city.recenter();
         else city.zoomBy(action === 'zoomIn' ? 1.25 : 1 / 1.25);
@@ -287,6 +297,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       const on = inCity();
       root.classList.toggle('is-city', on);
       if (on) {
+        (view3d as View3D | null)?.close();
         if (terminal.isOpen) terminal.close();
         if (pty.isOpen) pty.close();
         if (ctx.isNarrow() && panels.sidebar) ctx.togglePanel('sidebar', false);
@@ -335,6 +346,18 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   }));
   drawer.onLayoutChange = () => applyLayout();
 
+  // Vista 3D: o prédio em voxel, cada empresa um andar (a cena vem de app.ts, carregada sob demanda).
+  if (building) {
+    view3d = new View3D(ctx, building, (on) => {
+      root.classList.toggle('is-3d', on);
+      if (on && inCity()) scene?.close();
+      invalidate();
+    });
+    building.setPick((sel) => ctx.select(sel, { focus: true }));
+    building.setHidden((id) => ctx.dismissed.has(id));
+    topbar.panelGroup.prepend(view3d.button);
+  }
+
   const components: UiComponent[] = [topbar, sidebar, drawer, terminal, pty, history, deliveries, feed, toasts, settings, empty, banner, tip, notifier, splash, timelapse, sound, day, projectCity, updateToaster, quotaToaster, worldDialog, popups, worldChip];
   if (scene) components.push(scene);
   root.append(worldSocial.el);
@@ -370,7 +393,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       }
     }
     // O laço do mundo desenhando por trás do terminal em tela cheia trava o celular (o teclado chega com atraso).
-    world.setSuspended?.(!!city?.open || (terminal.isOpen && !!phoneMq?.matches));
+    world.setSuspended?.(!!city?.open || in3d() || (terminal.isOpen && !!phoneMq?.matches));
     // Terminal em janela: o escritório segue à vista, mas a 30 qps (cerca de metade da CPU do desenho).
     world.setFrameCap?.(terminal.isOpen ? 30 : 0);
   }
