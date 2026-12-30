@@ -18,6 +18,9 @@ import type { Building3D, FloorSummary } from '../world3d';
 import type { UiComponent, UiContext } from './context';
 import { h, setAttr, setHidden, setText } from './dom';
 
+/** Opção da lista de um projeto que cria a empresa ali mesmo. */
+const NEW_COMPANY = '__nova';
+
 export interface Building3DHost {
   readonly open: boolean;
   show(): Promise<Building3D>;
@@ -210,11 +213,16 @@ export class View3D implements UiComponent {
     if (!this.dialog.open) this.dialog.showModal();
   }
 
-  private addCompany(): void {
+  /** Cria uma empresa e já deixa o nome pronto para digitar. Com `project`, ela nasce com o nome dele e já com ele dentro. */
+  private addCompany(project?: { path: string; name: string }): void {
     const s = this.state();
     if (s.companies.length >= MAX_COMPANIES) return;
-    const name = tr('Empresa {0}', [s.companies.length + 1]);
-    this.save({ ...s, companies: [...s.companies, { id: newCompanyId(), name, color: COMPANY_COLORS[s.companies.length % COMPANY_COLORS.length] }] });
+    const id = newCompanyId();
+    const name = project?.name.trim().slice(0, NAME_MAX) || tr('Empresa {0}', [s.companies.length + 1]);
+    this.save({
+      companies: [...s.companies, { id, name, color: COMPANY_COLORS[s.companies.length % COMPANY_COLORS.length] }],
+      assign: project ? { ...s.assign, [project.path]: id } : s.assign,
+    });
     requestAnimationFrame(() => {
       const inputs = this.companiesEl.querySelectorAll<HTMLInputElement>('input.ui-co__name');
       const last = inputs[inputs.length - 1];
@@ -289,7 +297,7 @@ export class View3D implements UiComponent {
               }),
             );
           })
-        : [h('p', { class: 'ui-muted ui-small', text: tr('Nenhuma empresa ainda. Crie a primeira.') })]),
+        : [h('p', { class: 'ui-muted ui-small', text: tr('Nenhuma empresa ainda. Na lista de um projeto aqui embaixo, escolha "+ Criar empresa…", ou use o botão.') })]),
     );
 
     const rooms = [...(this.ctx.store.snapshot?.rooms ?? [])].sort((a, b) => a.name.localeCompare(b.name));
@@ -305,9 +313,14 @@ export class View3D implements UiComponent {
               { class: 'ui-co__select', attrs: { 'aria-label': tr('Empresa do projeto {0}', [r.name]) } },
               h('option', { text: tr('Sem empresa (Outros)'), attrs: { value: '' } }),
               ...s.companies.map((c) => h('option', { text: c.name, attrs: { value: c.id } })),
+              s.companies.length < MAX_COMPANIES ? h('option', { text: tr('+ Criar empresa…'), attrs: { value: NEW_COMPANY } }) : null,
             );
             sel.value = s.assign[r.path] ?? '';
             sel.addEventListener('change', () => {
+              if (sel.value === NEW_COMPANY) {
+                this.addCompany(r);
+                return;
+              }
               const cur = this.state();
               const assign = { ...cur.assign };
               if (sel.value) assign[r.path] = sel.value;

@@ -478,7 +478,15 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
   o.store.on('snapshot', (snap) => {
     if (running) sync(snap);
   });
-  onCompaniesChange(() => {
+  let assigned = JSON.stringify(loadCompanies().assign);
+  onCompaniesChange((state) => {
+    // projeto que mudou de empresa: os andares recomeçam, sem a sala antiga se despedindo no andar de onde saiu
+    const next = JSON.stringify(state.assign);
+    if (next !== assigned) {
+      assigned = next;
+      for (const off of offices.values()) off.dispose();
+      offices.clear();
+    }
     const snap = o.store.snapshot;
     if (snap && running) sync(snap);
   });

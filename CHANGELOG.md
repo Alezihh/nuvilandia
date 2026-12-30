@@ -15,7 +15,7 @@ do meio (0.**3**.0).
 - **O escritório em 3D, com um andar por empresa.** O botão **3D** no topo mostra o mesmo escritório, com os mesmos
   pixels em volume: salas, móveis, telas, abajures, dia e noite, e os agentes andando e trabalhando. Em **Prédio todo**
   cada empresa é um andar; clique num andar (ou no nome da empresa) para **entrar nela** e ver só ela. Em **Empresas**
-  você dá nome e cor a cada uma, escolhe a ordem dos andares e de qual empresa é cada projeto (o que não tem empresa
+  você dá nome e cor a cada uma, escolhe a ordem dos andares e de qual empresa é cada projeto, criando a empresa na própria lista (o que não tem empresa
   fica no andar **Outros**; tudo salvo neste navegador). Arraste para mover, use o botão direito (ou dois dedos) para
   girar e a roda para aproximar; clique num personagem para abrir o painel dele. O escritório 2D continua igual.
 - **Modo Jogar: o seu personagem dentro do escritório.** Botão do controle no topo (ou tecla **J**): crie o seu
