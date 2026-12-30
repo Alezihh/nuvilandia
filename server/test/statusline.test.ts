@@ -48,6 +48,9 @@ function statusJson(over: Record<string, unknown> = {}): string {
 
 // Cada chamada sobe processos de verdade (no Windows, também o Git Bash do comando original): com a suíte inteira
 // rodando, passa dos 5 s padrão.
+// Módulo sem tipos (.mjs): importado como nos fixtures.
+const { usageFileName } = (await import(pathToFileURL(TAP).href)) as { usageFileName: (dir: string, home?: string) => string };
+
 describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
   let tmp: ReturnType<typeof tempDir>;
   let env: NodeJS.ProcessEnv;
@@ -62,6 +65,14 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
   });
   afterEach(() => tmp.cleanup());
 
+  it('contas em pastas de mesmo nome fora do HOME (perfis do Orca): um arquivo para cada, com o mesmo nome do mod', () => {
+    for (const p of ['a', 'b']) tap([], statusJson({ transcript_path: undefined }), { CLAUDE_CONFIG_DIR: `/perfis/${p}/home` });
+    const dirs = readdirSync(usageDir).map((f) => JSON.parse(readFileSync(join(usageDir, f), 'utf8')).configDir).sort();
+    expect(dirs).toEqual([resolve('/perfis/a/home'), resolve('/perfis/b/home')]);
+    // o mesmo nome que mod/nuvilandia/tests confere
+    if (process.platform !== 'win32') expect(existsSync(join(usageDir, 'home-d2410115.json'))).toBe(true);
+  });
+
   const tap = (args: string[], input: string, extraEnv: NodeJS.ProcessEnv = {}) =>
     spawnSync(process.execPath, [TAP, ...args], { input, env: { ...env, ...extraEnv }, encoding: 'utf8', timeout: 10_000 });
 
@@ -71,7 +82,7 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toBe(input);
     const files = readdirSync(usageDir);
-    expect(files).toEqual(['.claude-conta2.json']);
+    expect(files).toEqual([usageFileName(resolve('/fake/home/.claude-conta2'), env.HOME)]);
     const file = join(usageDir, files[0]);
     if (HAS_POSIX_MODES) expect(statSync(file).mode & 0o777).toBe(0o600);
     const rec = JSON.parse(readFileSync(file, 'utf8'));
@@ -106,7 +117,7 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
     const r = tap([], statusJson());
     expect(r.status).toBe(0);
     expect(r.stdout).toBe('');
-    expect(existsSync(join(usageDir, '.claude-conta2.json'))).toBe(true);
+    expect(existsSync(join(usageDir, usageFileName(resolve('/fake/home/.claude-conta2'), env.HOME)))).toBe(true);
   });
 
   it.skipIf(!SH)('sem rate_limits, JSON inválido ou pasta de uso impossível: nunca atrapalha o statusline', () => {
@@ -124,7 +135,7 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
 
   it('sem transcript_path: CLAUDE_CONFIG_DIR (primeiro da lista) e depois ~/.claude', () => {
     tap([], statusJson({ transcript_path: undefined }), { CLAUDE_CONFIG_DIR: '/outra/.claude-trabalho,/x' });
-    expect(JSON.parse(readFileSync(join(usageDir, '.claude-trabalho.json'), 'utf8')).configDir).toBe(resolve('/outra/.claude-trabalho'));
+    expect(JSON.parse(readFileSync(join(usageDir, usageFileName(resolve('/outra/.claude-trabalho'), env.HOME)), 'utf8')).configDir).toBe(resolve('/outra/.claude-trabalho'));
     tap([], statusJson({ transcript_path: undefined }));
     expect(JSON.parse(readFileSync(join(usageDir, '.claude.json'), 'utf8')).configDir).toBe(join(env.HOME!, '.claude'));
   });
@@ -136,7 +147,7 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
 
   it('não regrava valores idênticos em menos de 10 s', () => {
     tap([], statusJson());
-    const file = join(usageDir, '.claude-conta2.json');
+    const file = join(usageDir, usageFileName(resolve('/fake/home/.claude-conta2'), env.HOME));
     const first = JSON.parse(readFileSync(file, 'utf8')).fetchedAt;
     tap([], statusJson());
     expect(JSON.parse(readFileSync(file, 'utf8')).fetchedAt).toBe(first);

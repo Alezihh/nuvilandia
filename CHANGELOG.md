@@ -44,6 +44,8 @@ do meio (0.**3**.0).
 
 ### Corrigido
 
+- **Uso do plano com várias contas em pastas de mesmo nome** (como os perfis do Orca): cada conta grava num arquivo só
+  dela. Antes uma apagava o registro da outra, e só a última aparecia em dia no topo.
 - **Mensagens com várias contas em pastas de mesmo nome** (como os perfis do Orca, todos em `home`): a caixa de mensagem
   agora funciona em todas elas, não só na primeira.
 - **Aviso da caixa de mensagem:** numa sessão aberta antes de instalar o plugin, a caixa agora ensina a digitar

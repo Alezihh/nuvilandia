@@ -176,6 +176,16 @@ describe('AccountsService com a fonte statusline', () => {
     expect(svc.list(new Map())[0]).toMatchObject({ id: '.claude-conta2', usageStatus: 'ok', usage: { source: 'statusline' } });
   });
 
+  it('contas em pastas de mesmo nome (perfis do Orca): cada uma com os números do arquivo dela', () => {
+    const profiles = ['b', 'c'].map((p) => join(home, 'perfis', p, 'home'));
+    for (const [i, dir] of profiles.entries()) {
+      mkdirSync(join(dir, 'projects'), { recursive: true });
+      writeFileSync(join(usageDir, `home-${i}.json`), JSON.stringify(record({ accountId: 'home', configDir: dir, five_hour: { utilization: 10 + i } })));
+    }
+    const svc = new AccountsService({ dirs: profiles, home, env: {}, onChange: () => {}, usageDir, now: () => now });
+    expect(svc.list(new Map()).map((a) => [a.id, a.usage?.fiveHour?.utilization])).toEqual([['home', 10], ['home~2', 11]]);
+  });
+
   it('janela que já reiniciou desde a coleta aparece sem dados', () => {
     writeFileSync(join(usageDir, 'c.json'), JSON.stringify(record({ configDir: join(home, '.claude'), accountId: '.claude' })));
     const svc = service();

@@ -395,6 +395,14 @@ export function accountIds(dirs: string[]): string[] {
 }
 
 /**
+ * O nome de conta que um plugin manda (só o da pasta) pode ser desta conta? Com pastas de mesmo nome (os perfis do
+ * Orca se chamam todos `home`), accountIds as separa como `home`, `home~2`…, e o `home` do plugin vale para todas.
+ */
+export function accountMayBe(id: string, name: string): boolean {
+  return id === name || id.replace(/~\d+$/, '') === name;
+}
+
+/**
  * Uma conta por config dir, NA MESMA ORDEM de `dirs`.
  * `configDir` é o caminho para exibição (no Docker, o do host, vindo de NUVILANDIA_ACCOUNTS).
  */

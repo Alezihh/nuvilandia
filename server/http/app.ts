@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NAME_MAX, parseAppearanceParts, parseCharacterName, parseSeed } from '../../shared/appearance';
 import type { ProjectSize } from '../../shared/projects';
 import type { AccessInfo, AgentInfo, ModSummary, OfficeSnapshot, SourceInfo, UpdateStatus } from '../../shared/types';
+import { accountMayBe } from '../accounts/detect';
 import type { AccountsService } from '../accounts/service';
 import { type CodexHookAuth, handleCodexEvent, handleCodexUsage, verifyHookCall } from '../codex/http';
 import { createProofChecker } from '../codex/key';
@@ -262,7 +263,7 @@ export function modSummary(
   const byId = new Map(snap.agents.map((a) => [a.id, a]));
   const rooms = new Map(snap.rooms.map((r) => [r.id, r.name]));
   const isOwn = (a: AgentInfo): boolean => {
-    if (!own.session || (own.account && a.account !== own.account)) return false;
+    if (!own.session || (own.account && !accountMayBe(a.account, own.account))) return false;
     let cur: AgentInfo | undefined = a;
     for (let hops = 0; cur && hops <= MAX_PARENT_HOPS; hops++) {
       if (cur.sessionId === own.session) return true;

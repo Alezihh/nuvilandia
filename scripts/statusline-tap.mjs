@@ -77,9 +77,22 @@ export function usageDirOf(env = process.env, home = env.HOME || homedir()) {
   return d ? resolve(d.replace(/^~(?=[\\/]|$)/, home)) : join(home, '.nuvilandia', 'usage');
 }
 
+/**
+ * Nome do arquivo de uso da conta: `<pasta>.json` nas pastas direto no HOME; nas outras, com um hash do caminho, porque
+ * várias podem ter o mesmo nome (os perfis do Orca). Igual ao do mod (mod/nuvilandia/hooks/register.ts).
+ */
+export function usageFileName(configDir, home = process.env.HOME || homedir()) {
+  const name = basename(configDir) || 'conta';
+  if (configDir === join(resolve(home), name)) return `${name}.json`;
+  const p = process.platform === 'win32' ? configDir.replace(/\\/g, '/') : configDir;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < p.length; i++) h = Math.imul(h ^ p.charCodeAt(i), 0x01000193) >>> 0;
+  return `${name}-${h.toString(16).padStart(8, '0')}.json`;
+}
+
 /** Grava de forma atômica (tmp + rename, modo 600). Devolve false quando nada precisou mudar. */
-export function writeUsage(rec, dir, now) {
-  const file = join(dir, `${rec.accountId}.json`);
+export function writeUsage(rec, dir, now, home = process.env.HOME || homedir()) {
+  const file = join(dir, usageFileName(rec.configDir, home));
   try {
     const prev = JSON.parse(readFileSync(file, 'utf8'));
     const same =
@@ -126,7 +139,7 @@ export function tap(stdinText, env = process.env, now = Date.now()) {
   try {
     if (!stdinText || !stdinText.includes('rate_limits')) return false;
     const rec = usageRecord(JSON.parse(stdinText), now, env);
-    return rec ? writeUsage(rec, usageDirOf(env), now) : false;
+    return rec ? writeUsage(rec, usageDirOf(env), now, env.HOME || homedir()) : false;
   } catch {
     return false;
   }

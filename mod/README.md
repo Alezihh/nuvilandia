@@ -20,7 +20,7 @@ instalação está no README principal.
   um limite anda um ponto) lê `$.session.usage().rateLimits` e grava `~/.nuvilandia/usage/<conta>.json` (ou em
   `NUVILANDIA_USAGE_DIR`) no mesmo formato do tap de statusline, mais `"source": "mod"`. Substitui o
   `npm run usage:install`: o seu statusline fica intocado. A conta é a pasta de `CLAUDE_CONFIG_DIR` (o primeiro
-  item) ou `~/.claude` (`~` é o `HOME`; no Windows sem ele, o `USERPROFILE`). Valores iguais gravados há menos de
+  item) ou `~/.claude`; fora do `HOME`, o arquivo é `<conta>-<código do caminho>.json`, um por conta (`~` é o `HOME`; no Windows sem ele, o `USERPROFILE`). Valores iguais gravados há menos de
   10 s não são regravados; falha ao gravar = silêncio.
 - **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Nuvilandia local
   (`GET http://127.0.0.1:<NUVILANDIA_PORT ou 4848>/api/mod/summary`) quem está esperando, já sem esta sessão e os

@@ -80,6 +80,8 @@ interface ModEnv {
   accountId?: string
   /** Pasta do uso; ausente sem HOME (ou USERPROFILE) nem NUVILANDIA_USAGE_DIR. */
   usageDir?: string
+  /** Nome do arquivo de uso desta conta. */
+  usageFile?: string
   port: number
 }
 
@@ -130,6 +132,19 @@ export function configDirOf(claudeConfigDir: string | undefined, home: string | 
 export function accountIdOf(configDir: string): string | undefined {
   const name = configDir.split('/').filter(Boolean).pop()
   return name && name !== '.' && name !== '..' ? name : undefined
+}
+
+/**
+ * Nome do arquivo de uso da conta: `<pasta>.json` nas pastas direto no HOME (~/.claude, ~/.claude-conta2), que nunca se
+ * repetem; nas outras, `<pasta>-<hash do caminho>.json`, porque várias podem ter o mesmo nome (os perfis do Orca se
+ * chamam todos `home`) e uma apagaria o uso da outra. Igual ao do scripts/statusline-tap.mjs.
+ */
+export function usageFileName(configDir: string, home: string | undefined): string {
+  const name = accountIdOf(configDir) ?? 'conta'
+  if (home && configDir === normalizePath(`${home}/${name}`)) return `${name}.json`
+  let h = 0x811c9dc5
+  for (let i = 0; i < configDir.length; i++) h = Math.imul(h ^ configDir.charCodeAt(i), 0x01000193) >>> 0
+  return `${name}-${h.toString(16).padStart(8, '0')}.json`
 }
 
 export function usageDirOf(nuvilandiaUsageDir: string | undefined, home: string | undefined): string | undefined {
@@ -270,6 +285,7 @@ async function readEnv($: EngineInterface): Promise<ModEnv> {
   }
   if (configDir) {
     next.configDir = configDir
+    next.usageFile = usageFileName(configDir, home)
     const accountId = accountIdOf(configDir)
     if (accountId) next.accountId = accountId
   }
@@ -281,11 +297,11 @@ async function readEnv($: EngineInterface): Promise<ModEnv> {
 async function writeUsage($: EngineInterface, rateLimits: readonly SessionRateLimit[]): Promise<void> {
   if (!rateLimits.length) return
   const e = await readEnv($)
-  if (!e.configDir || !e.usageDir) return
+  if (!e.configDir || !e.usageDir || !e.usageFile) return
   const now = await $.clock.now()
   const rec = usageRecord(rateLimits, e.configDir, now)
   if (!rec) return
-  const file = `${e.usageDir}/${rec.accountId}.json`
+  const file = `${e.usageDir}/${e.usageFile}`
   const key = JSON.stringify([file, rec.configDir, rec.five_hour, rec.seven_day])
   if (lastWrite && lastWrite.key === key && now - lastWrite.at >= 0 && now - lastWrite.at < MIN_REWRITE_MS) return
   // $.fs.write cria a pasta se faltar e NÃO é atômico: o leitor do servidor ignora uma leitura pela

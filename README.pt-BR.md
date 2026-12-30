@@ -912,7 +912,8 @@ vira **Conta C** e **Conta D**. Só valem atalhos de até 3 letras; contas sem a
 
 **De onde vêm os números.** O jeito recomendado é o mod do Nuvilandia (`npm run mod:install`, Claude Code 2.1.287+):
 dentro de cada sessão, ele recebe do próprio Claude Code os limites do plano e guarda só os percentuais de 5 horas e
-da semana (e quando reiniciam) em `~/.nuvilandia/usage/<conta>.json`. Os números chegam depois da próxima resposta de
+da semana (e quando reiniciam) em `~/.nuvilandia/usage/<conta>.json` (contas fora da sua pasta pessoal,
+como os perfis do Orca, ganham um código no nome do arquivo, para uma não apagar a outra). Os números chegam depois da próxima resposta de
 cada conta. Confira com `npm run mod:status`. Em versões anteriores do Claude Code, o tap de statusline
 (`npm run usage:install`) faz o mesmo pelo comando de statusline, no mesmo arquivo.
 

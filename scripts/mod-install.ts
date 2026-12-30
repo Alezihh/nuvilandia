@@ -50,6 +50,7 @@ import {
   planUninstall as planTapUninstall,
   readSettings,
   tildify,
+  latestUsage,
   usageDirOf,
   writeSettings,
   type Settings,
@@ -690,14 +691,9 @@ function accountDirs(opts: RunOptions, env: NodeJS.ProcessEnv, home: string): st
 
 /** Último uso capturado (pelo mod ou pelo tap) de uma conta, para o status. */
 function lastCapture(dir: string, env: NodeJS.ProcessEnv, home: string, now: Date): string {
-  const file = join(usageDirOf(env, home), `${basename(dir)}.json`);
-  try {
-    const j = JSON.parse(readFileSync(file, 'utf8')) as Rec;
-    const at = typeof j.fetchedAt === 'number' ? j.fetchedAt : statSync(file).mtimeMs;
-    return tr('último uso capturado há {0} ({1})', [formatAge(now.getTime() - at), j.source === 'mod' ? tr('pelo mod') : tr('pelo tap de statusline')]);
-  } catch {
-    return tr('nenhum uso capturado ainda (chega depois da próxima resposta numa sessão aberta desta conta)');
-  }
+  const last = latestUsage(dir, env, home);
+  if (!last) return tr('nenhum uso capturado ainda (chega depois da próxima resposta numa sessão aberta desta conta)');
+  return tr('último uso capturado há {0} ({1})', [formatAge(now.getTime() - last.at), last.rec.source === 'mod' ? tr('pelo mod') : tr('pelo tap de statusline')]);
 }
 
 /** Executa o comando para todas as contas. Devolve o código de saída. */

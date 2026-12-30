@@ -14,7 +14,7 @@
 //
 // Nome antigo (CodeTown, até a 0.3.2): o install leva ~/.codetown para ~/.nuvilandia antes de tudo, para o uso
 // já capturado seguir valendo.
-import { accessSync, chmodSync, constants, existsSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { accessSync, chmodSync, constants, existsSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -324,17 +324,39 @@ export function migrateLegacyState(home: string, dryRun: boolean): string | unde
   return msg && `${r.error ? '!' : '✓'} ${msg}`;
 }
 
-/** Idade do último uso capturado de uma conta (arquivo do tap), ou undefined. */
-function lastCapture(dir: string, env: NodeJS.ProcessEnv, home: string): { at: number; five?: number; week?: number } | undefined {
-  const file = join(usageDirOf(env, home), `${basename(dir)}.json`);
+/**
+ * O registro de uso mais novo de uma conta, em qualquer arquivo da pasta: vale o caminho gravado nele (contas em pastas
+ * de mesmo nome têm um arquivo cada); sem o caminho, o nome do arquivo.
+ */
+export function latestUsage(dir: string, env: NodeJS.ProcessEnv, home: string): { at: number; rec: Record<string, unknown> } | undefined {
+  const usageDir = usageDirOf(env, home);
+  let best: { at: number; rec: Record<string, unknown> } | undefined;
+  let names: string[];
   try {
-    const j = JSON.parse(readFileSync(file, 'utf8')) as Record<string, { utilization?: unknown } | unknown>;
-    const at = typeof j.fetchedAt === 'number' ? j.fetchedAt : statSync(file).mtimeMs;
-    const pct = (w: unknown) => (w && typeof w === 'object' && typeof (w as { utilization?: unknown }).utilization === 'number' ? ((w as { utilization: number }).utilization) : undefined);
-    return { at, five: pct(j.five_hour), week: pct(j.seven_day) };
+    names = readdirSync(usageDir).filter((n) => n.endsWith('.json'));
   } catch {
     return undefined;
   }
+  for (const name of names) {
+    try {
+      const file = join(usageDir, name);
+      const rec = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      if (typeof rec.configDir === 'string' ? resolve(rec.configDir) !== resolve(dir) : name !== `${basename(dir)}.json`) continue;
+      const at = typeof rec.fetchedAt === 'number' ? rec.fetchedAt : statSync(file).mtimeMs;
+      if (!best || at > best.at) best = { at, rec };
+    } catch {
+      // ilegível ou sumiu: os outros seguem
+    }
+  }
+  return best;
+}
+
+/** Idade do último uso capturado de uma conta (arquivo do tap), ou undefined. */
+function lastCapture(dir: string, env: NodeJS.ProcessEnv, home: string): { at: number; five?: number; week?: number } | undefined {
+  const last = latestUsage(dir, env, home);
+  if (!last) return undefined;
+  const pct = (w: unknown) => (w && typeof w === 'object' && typeof (w as { utilization?: unknown }).utilization === 'number' ? ((w as { utilization: number }).utilization) : undefined);
+  return { at: last.at, five: pct(last.rec.five_hour), week: pct(last.rec.seven_day) };
 }
 
 /** Executa o comando para todas as contas. Devolve o código de saída. */

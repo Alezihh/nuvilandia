@@ -102,6 +102,13 @@ describe('uso do plano', () => {
     })
   })
 
+  test('contas em pastas de mesmo nome fora do HOME (perfis do Orca): um arquivo para cada', async ($, on) => {
+    const w = world(on, { env: { HOME: '/home/fulano', CLAUDE_CONFIG_DIR: '/perfis/a/home' } })
+    await $.session.start(START)
+    expect(w.writes[0]?.path).toMatch(/[\\/]usage[\\/]home-d2410115\.json$/)
+    expect(JSON.parse(w.writes[0]?.text ?? '')).toMatchObject({ accountId: 'home', configDir: '/perfis/a/home' })
+  })
+
   test('NUVILANDIA_USAGE_DIR com ~ e, sem CLAUDE_CONFIG_DIR, a conta ~/.claude', async ($, on) => {
     const w = world(on, { env: { HOME: '/home/fulano', NUVILANDIA_USAGE_DIR: '~/uso/' } })
     await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['rateLimits'] })

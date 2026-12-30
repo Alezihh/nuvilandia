@@ -21,6 +21,7 @@ import { randomBytes } from 'node:crypto';
 import { maskSecrets, truncate } from '../../shared/activity';
 import { describeMessage, MESSAGE_MAX, panelCommandReason, slashCommandOf } from '../../shared/messages';
 import type { Activity, AgentInfo, InboxMessage, OutboxMessage, SessionCommand } from '../../shared/types';
+import { accountMayBe } from '../accounts/detect';
 import { errMsg, log } from '../log';
 import { ATTACHMENTS_PER_MESSAGE, messageWithAttachments, type Attachment, type AttachmentStore } from '../spawn/attachments';
 import type { CodexQueueResult, CodexQueueRunner } from './codex';
@@ -528,9 +529,7 @@ export class MessageRegistry {
   private sessionAgent(session: string, account: string | undefined): AgentInfo | undefined {
     const found = this.opts.office.list().filter((a) => a.kind === 'main' && (a.provider ?? 'claude') === 'claude' && a.sessionId === session && present(a));
     if (!account) return found[0];
-    // O plugin só sabe o nome da pasta da conta: com pastas de mesmo nome (os perfis do Orca se chamam todos `home`), o
-    // servidor as separa como `home`, `home~2`… (accounts/detect.ts), e o `home` do plugin vale para qualquer uma delas.
-    return found.find((a) => a.account === account) ?? found.find((a) => a.account.replace(/~\d+$/, '') === account);
+    return found.find((a) => a.account === account) ?? found.find((a) => accountMayBe(a.account, account));
   }
 
   /**
