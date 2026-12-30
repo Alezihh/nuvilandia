@@ -85,7 +85,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Cavanhaque": "Bouc",
 
   // client/src/ui/composer-model.ts
-  "Para mandar mensagens daqui: npm run mod:install (plugin nuvilandia-mensagens)": "Pour envoyer des messages d'ici : npm run mod:install (plugin nuvilandia-mensagens)",
+  "Para mandar mensagens, digite /reload-plugins nesta sessão do Claude Code (não resolveu? npm run mod:install)": "Pour envoyer des messages, tapez /reload-plugins dans cette session Claude Code (toujours bloqué ? npm run mod:install)",
   "Para mandar mensagens ao Codex: com o Nuvilandia no Docker, deixe npm run codex:bridge rodando; no modo Node funciona sozinho": "Pour envoyer des messages à Codex : avec Nuvilandia dans Docker, laissez tourner npm run codex:bridge ; en mode Node, cela marche tout seul",
   "Sem mensagens no timelapse: o escritório mostrado é o de outro momento": "Pas de messages pendant le timelapse : le bureau affiché est celui d'un autre moment",
   "Subagentes não recebem mensagens: escreva para o agente principal": "Les sous-agents ne reçoivent pas de messages : écrivez à l'agent principal",
