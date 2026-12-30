@@ -36,7 +36,8 @@
       #world, #city, #visit { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; image-rendering: pixelated; }
       #world[hidden], #city[hidden], #visit[hidden] { display: none; }
       #office3d { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: linear-gradient(180deg, #8fd3ff 0%, #c4ebff 55%, #eaf7ff 100%); touch-action: none; cursor: grab; }
-      #office3d[hidden] { display: none; }
+      #office3d-labels { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+      #office3d[hidden], #office3d-labels[hidden] { display: none; }
       #ui { position: fixed; inset: 0; pointer-events: none; }
       #ui > * { pointer-events: auto; }
     </style>

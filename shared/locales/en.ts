@@ -4002,7 +4002,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Voltar ao escritório 2D": "Back to the 2D office",
   "Não deu para abrir o 3D neste navegador.": "Couldn't open 3D in this browser.",
   "{0}º andar": "Floor {0}",
-  "Térreo": "Ground floor",
   "Empresa {0}": "Company {0}",
   "Nome da empresa": "Company name",
   "{0}º": "{0}",

@@ -12,12 +12,12 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
-- **Prédio em 3D: cada empresa é um andar.** O botão **3D** no topo troca o escritório por um prédio de bloquinhos
-  sobre uma nuvem, com os seus agentes trabalhando. Clique num andar (ou no nome da empresa) para **entrar nela** e
-  ver só as salas dela por dentro, com o corredor no meio e o nome de cada projeto em cima da sala; **Prédio todo**
-  volta. Em **Empresas** você dá nome e cor a cada uma, escolhe a ordem dos andares e de qual empresa é cada projeto
-  (o que não tem empresa fica no andar **Outros**; tudo salvo neste navegador). Clique num personagem para abrir o
-  painel dele e arraste para girar. Quem precisa de você acena com um **!**. O escritório 2D continua igual.
+- **O escritório em 3D, com um andar por empresa.** O botão **3D** no topo mostra o mesmo escritório, com os mesmos
+  pixels em volume: salas, móveis, telas, abajures, dia e noite, e os agentes andando e trabalhando. Em **Prédio todo**
+  cada empresa é um andar; clique num andar (ou no nome da empresa) para **entrar nela** e ver só ela. Em **Empresas**
+  você dá nome e cor a cada uma, escolhe a ordem dos andares e de qual empresa é cada projeto (o que não tem empresa
+  fica no andar **Outros**; tudo salvo neste navegador). Arraste para mover, use o botão direito (ou dois dedos) para
+  girar e a roda para aproximar; clique num personagem para abrir o painel dele. O escritório 2D continua igual.
 - **Modo Jogar: o seu personagem dentro do escritório.** Botão do controle no topo (ou tecla **J**): crie o seu
   personagem (nome e aparência, salvos neste navegador) e ele sai do elevador com o crachá **VOCÊ**. Ande com WASD ou
   setas (Shift corre) ou com um clique no chão, e use **E** para interagir com o que está perto: falar com um agente

@@ -127,7 +127,7 @@ function building3dHost(o: { world: WorldApi; worldCanvas: HTMLCanvasElement; st
         canvas,
         store: o.store,
         onPick: (sel) => onPick(sel),
-        showNames: () => o.world.getOptions().showNames,
+        options: () => o.world.getOptions(),
         hidden: (id) => isHidden(id),
         // parte livre da tela: sem a barra do topo, a barra de andares, o painel lateral e o feed
         insets: () => {
