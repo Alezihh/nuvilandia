@@ -526,9 +526,11 @@ export class MessageRegistry {
 
   /** O agente principal do Claude Code desta sessão (o plugin é do Claude Code: Codex, OpenCode, Grok Build e agentes externos não recebem por aqui). */
   private sessionAgent(session: string, account: string | undefined): AgentInfo | undefined {
-    return this.opts.office
-      .list()
-      .find((a) => a.kind === 'main' && (a.provider ?? 'claude') === 'claude' && a.sessionId === session && (!account || a.account === account) && present(a));
+    const found = this.opts.office.list().filter((a) => a.kind === 'main' && (a.provider ?? 'claude') === 'claude' && a.sessionId === session && present(a));
+    if (!account) return found[0];
+    // O plugin só sabe o nome da pasta da conta: com pastas de mesmo nome (os perfis do Orca se chamam todos `home`), o
+    // servidor as separa como `home`, `home~2`… (accounts/detect.ts), e o `home` do plugin vale para qualquer uma delas.
+    return found.find((a) => a.account === account) ?? found.find((a) => a.account.replace(/~\d+$/, '') === account);
   }
 
   /**

@@ -44,6 +44,8 @@ do meio (0.**3**.0).
 
 ### Corrigido
 
+- **Mensagens com várias contas em pastas de mesmo nome** (como os perfis do Orca, todos em `home`): a caixa de mensagem
+  agora funciona em todas elas, não só na primeira.
 - **Aviso da caixa de mensagem:** numa sessão aberta antes de instalar o plugin, a caixa agora ensina a digitar
   `/reload-plugins` nela, em vez de só mandar instalar de novo.
 - A janela "Meu personagem" agora rola em telas baixas, com Salvar e Cancelar sempre à vista no pé.

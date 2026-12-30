@@ -95,6 +95,16 @@ describe('MessageRegistry: presença', () => {
     expect(c2.snapshot.agents.find((a) => a.id === MAIN)?.canMessage).toBeUndefined();
   });
 
+  it('contas em pastas de mesmo nome (perfis do Orca): o plugin diz só "home" e a sessão da conta "home~2" recebe', () => {
+    const { office, registry } = setup();
+    office.addMain({ id: 'home~2:1', account: 'home~2', sessionId: 'sess-orca', cwd: '/p/gestor', role: 'Agente principal', startedAt: 0, status: 'idle' });
+    registry.inbox({ session: 'sess-orca', account: 'home' });
+    expect(registry.canMessage('home~2:1')).toBe(true);
+    const id = sent(registry.send({ agentId: 'home~2:1', text: 'oi' }));
+    expect(registry.inbox({ session: 'sess-orca', account: 'outra' })).toEqual([]);
+    expect(registry.inbox({ session: 'sess-orca', account: 'home' })).toEqual([{ id, text: 'oi' }]);
+  });
+
   it('sessão desconhecida, de outra conta, de quem saiu ou corpo inválido: nenhuma presença', () => {
     const { office, registry } = setup();
     expect(registry.inbox({ session: 'nao-existe' })).toEqual([]);
