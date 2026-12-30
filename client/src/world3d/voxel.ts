@@ -59,9 +59,12 @@ export class VoxelBuilder {
     return !this.idx.length;
   }
 
+  /** Filtro de cor aplicado ao que for desenhado daqui em diante (null = a cor do sprite). */
+  tone: ((hex: number) => number) | null = null;
+
   private quad(p: number[], nx: number, ny: number, nz: number, hex: number, k = 1): void {
     const n = this.pos.length / 3;
-    const c = rgb(hex);
+    const c = rgb(this.tone ? this.tone(hex) : hex);
     for (let i = 0; i < 4; i++) {
       this.pos.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
       this.nor.push(nx, ny, nz);

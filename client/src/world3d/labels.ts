@@ -1,7 +1,6 @@
 // Etiquetas da vista 3D (nomes, placas das salas, balões), num canvas 2D por cima da cena: as mesmas cores e formas do
 // escritório 2D (render/overlay.ts), sempre nítidas e do mesmo tamanho na tela.
 import type { AccountInfo } from '../../../shared/types';
-import type { RoomActivity } from '../world/sim/behavior';
 
 const UI = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif';
 const NAME = `600 11px ${UI}`;
@@ -9,7 +8,6 @@ const CHIP = `700 8px ${UI}`;
 const ROOM = `700 12px ${UI}`;
 const BUBBLE = `500 11.5px ${UI}`;
 const SIGN = `700 16px "Pixelify Sans", ${UI}`;
-const ACTIVITY: Record<RoomActivity, string> = { busy: '#5ee08a', waiting: '#ffa94d', rest: '#8a93a6', empty: '#4a5162' };
 
 export class Labels {
   readonly canvas = document.createElement('canvas');
@@ -91,41 +89,34 @@ export class Labels {
     ctx.fillText(text, x + 5 + chip, y + h / 2 + 0.5);
   }
 
-  /** Placa da sala: faixa de estado, nome, contas e quantos agentes. */
-  room(name: string, activity: RoomActivity, accounts: readonly AccountInfo[], count: number, cx: number, cy: number, max: number, now: number): void {
+  /** Etiqueta com o contorno aceso na cor do projeto: nome, quantos agentes e quantos esperam por você. */
+  neon(name: string, color: string, count: number, waiting: number, cx: number, cy: number): void {
     const { ctx } = this;
-    const cw = count ? this.width(NAME, String(count)) + 14 : 0;
-    const dots = max > 110 ? accounts : [];
-    const text = this.fit(ROOM, name, Math.max(24, Math.min(180, max - 18 - dots.length * 10 - cw)));
+    const text = this.fit(ROOM, name, 170);
     const tw = this.width(ROOM, text);
-    const w = Math.round(tw + 18 + dots.length * 10 + cw);
+    const extra = waiting ? `✋ ${waiting}` : String(count);
+    const ew = this.width(NAME, extra);
+    const w = Math.round(tw + ew + 38);
     const h = 22;
     const x = Math.round(cx - w / 2);
-    const y = Math.round(cy - h / 2);
+    let y = Math.round(cy - h / 2);
+    while (!this.free(x, y, w, h) && y > cy - 90) y -= h + 3;
     this.taken.push(x, y, w, h);
-    this.pill(x, y + 2, w, h, 7, 'rgba(16,20,32,0.28)');
-    this.pill(x, y, w, h, 7, 'rgba(22,27,40,0.9)');
-    const wave = 0.5 + 0.5 * Math.sin(now / (activity === 'waiting' ? 160 : 450));
-    ctx.globalAlpha = activity === 'waiting' ? 0.45 + 0.55 * wave : activity === 'busy' ? 0.75 + 0.25 * wave : 1;
-    ctx.fillStyle = ACTIVITY[activity];
-    ctx.beginPath();
-    ctx.roundRect(x, y, 5, h, [7, 0, 0, 7]);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 9;
+    this.pill(x, y, w, h, 11, 'rgba(18,17,23,0.94)');
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+    this.pill(x + 9, y + h / 2 - 3, 6, 6, 3, color);
     ctx.font = ROOM;
-    ctx.fillStyle = activity === 'rest' ? '#aab2c2' : '#f3f5fa';
-    ctx.fillText(text, x + 10, y + h / 2 + 1);
-    let dx = x + 18 + tw;
-    for (const a of dots) {
-      this.pill(dx - 0.5, y + h / 2 - 3.5, 7, 7, a.provider === 'codex' ? 1 : 3.5, a.color);
-      dx += 10;
-    }
-    if (count) {
-      this.pill(dx - 2, y + 4, cw - 4, h - 8, 5, 'rgba(255,255,255,0.14)');
-      ctx.font = NAME;
-      ctx.fillStyle = '#dfe5f2';
-      ctx.fillText(String(count), dx + 3, y + h / 2 + 0.5);
-    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, x + 21, y + h / 2 + 1);
+    ctx.font = NAME;
+    ctx.fillStyle = waiting ? '#ffcf4a' : color;
+    ctx.fillText(extra, x + 27 + tw, y + h / 2 + 1);
   }
 
   /** Balão sobre a cabeça (atividade, ou o amarelo de quem precisa de você). */
@@ -156,31 +147,40 @@ export class Labels {
     ctx.fillText(t, x + 7 + lead, y + h / 2 + 1);
   }
 
-  /** Placa da empresa, na faixa do andar dela (prédio todo). */
-  sign(text: string, color: string, count: number, waiting: number, cx: number, cy: number): void {
+  /** Nome da empresa ao lado do andar dela, ligado por uma linha à quina do prédio. */
+  callout(text: string, color: string, count: number, waiting: number, x0: number, y0: number): void {
     const { ctx } = this;
-    const t = this.fit(SIGN, text, 170);
+    const t = this.fit(SIGN, text, 150);
     const tw = this.width(SIGN, t);
     const extra = waiting ? `✋ ${waiting}` : String(count);
     const ew = this.width(NAME, extra) + 12;
     const w = Math.round(tw + ew + 30);
     const h = 28;
-    const x = Math.round(cx - w / 2);
-    const y = Math.round(cy - h / 2);
-    this.taken.push(x, y, w, h);
-    this.pill(x, y + 2, w, h, 8, 'rgba(16,20,32,0.3)');
-    this.pill(x, y, w, h, 8, '#13173a');
-    ctx.fillStyle = color;
+    const x = Math.round(x0 + 34);
+    const y = Math.round(y0 - h / 2);
+    ctx.strokeStyle = '#ffe11f';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(x, y, 6, h, [8, 0, 0, 8]);
-    ctx.fill();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x, y0);
+    ctx.stroke();
+    this.pill(x0 - 3.5, y0 - 3.5, 7, 7, 3.5, '#ffe11f');
+    this.taken.push(x, y, w, h);
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    this.pill(x, y, w, h, 8, 'rgba(18,17,23,0.95)');
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
     ctx.font = SIGN;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(t, x + 14, y + h / 2 + 1);
-    this.pill(x + tw + 22, y + 6, ew, h - 12, 6, waiting ? '#ffcf4a' : 'rgba(255,255,255,0.16)');
+    ctx.fillText(t, x + 12, y + h / 2 + 1);
+    this.pill(x + tw + 20, y + 6, ew, h - 12, 6, waiting ? '#ffcf4a' : 'rgba(255,255,255,0.16)');
     ctx.font = NAME;
     ctx.fillStyle = waiting ? '#3b2a00' : '#e6ebf7';
-    ctx.fillText(extra, x + tw + 28, y + h / 2 + 0.5);
+    ctx.fillText(extra, x + tw + 26, y + h / 2 + 0.5);
   }
 }
 

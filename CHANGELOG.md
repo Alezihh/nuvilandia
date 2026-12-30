@@ -12,8 +12,9 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
-- **O escritório em 3D, com um andar por empresa.** O botão **3D** no topo mostra o mesmo escritório, com os mesmos
-  pixels em volume: salas, móveis, telas, abajures, dia e noite, e os agentes andando e trabalhando. Em **Prédio todo**
+- **O escritório em 3D, com um andar por empresa.** O botão **3D** no topo mostra o mesmo escritório em
+  volume, de noite e em neon: móveis pretos, cada projeto com a sua cor acesa nas mesas, a cidade em volta (com neve no
+  fim do ano) e os agentes andando e trabalhando. Em **Prédio todo**
   cada empresa é um andar; clique num andar (ou no nome da empresa) para **entrar nela** e ver só ela. Em **Empresas**
   você dá nome e cor a cada uma, escolhe a ordem dos andares e de qual empresa é cada projeto, criando a empresa na própria lista (o que não tem empresa
   fica no andar **Outros**; tudo salvo neste navegador). Arraste para mover, use o botão direito (ou dois dedos) para

@@ -1,4 +1,4 @@
-// O Nuvilandia em 3D (botão 3D na barra): o mesmo escritório do 2D, com os mesmos pixels em volume (office.ts), visto
+// O Nuvilandia em 3D (botão 3D na barra): o mesmo escritório do 2D, em volume (office.ts), de noite e em neon, visto
 // por uma câmera que gira. Duas vistas: uma empresa por dentro, e o prédio todo, com um andar por empresa. Carregado só
 // na primeira vez que a vista abre (quem não usa não baixa o three.js).
 import * as THREE from 'three';
@@ -10,7 +10,9 @@ import type { OfficeStore } from '../net/store';
 import type { Selection, WorldOptions } from '../world/api';
 import { waitBubbleText } from '../world/render/overlay';
 import { Labels } from './labels';
-import { Office3D, type PersonView } from './office';
+import { City, NIGHT } from './city';
+import { projectColor } from './noir';
+import { LEDGE, Office3D, type PersonView } from './office';
 
 /** Distância entre um andar e o de cima (px): o bastante para ver o escritório inteiro de cada um. */
 const GAP = 380;
@@ -55,7 +57,7 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor('#8fb573', 1);
+  renderer.setClearColor(NIGHT, 1);
   const labels = new Labels(o.canvas);
 
   const scene = new THREE.Scene();
@@ -107,6 +109,8 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
   /** Câmera acompanhando o agente selecionado (até o usuário mexer nela). */
   let track: { id: string; at: THREE.Vector3 } | null = null;
   let stackKey = '';
+  let city: City | null = null;
+  let cityWidth = 0;
   /** Empresa aberta (vista por dentro); null = prédio todo. */
   let insideId: string | null = null;
 
@@ -155,7 +159,6 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
       const off = offices.get(f.id);
       if (!off) return;
       off.group.position.set(-off.width / 2, i * GAP, -off.depth / 2);
-      off.setGarden(i === 0);
     });
     const key = `${insideId ?? ''}|${W}|${list.map((f) => `${f.id}${f.color}${offices.get(f.id)?.width}`).join()}`;
     if (key !== stackKey) {
@@ -169,18 +172,23 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
         const D = 29 * 16;
         list.forEach((f, i) => {
           const w = offices.get(f.id)?.width ?? W;
-          const beam = new THREE.Mesh(new THREE.BoxGeometry(w + 14, 16, 5), new THREE.MeshLambertMaterial({ color: f.color }));
-          beam.position.set(0, i * GAP - 8, D / 2 + 8);
-          frameGroup.add(beam);
           if (!i) return;
           const below = Math.min(w, offices.get(list[i - 1].id)?.width ?? w);
           for (const sx of [-1, 1])
             for (const sz of [-1, 1]) {
-              const col = new THREE.Mesh(new THREE.BoxGeometry(7, GAP - 16, 7), new THREE.MeshLambertMaterial({ color: '#e9edf5' }));
-              col.position.set((sx * below) / 2, i * GAP - 14 - (GAP - 16) / 2, sz * (D / 2 + 3));
+              const col = new THREE.Mesh(new THREE.BoxGeometry(7, GAP - 16, 7), new THREE.MeshLambertMaterial({ color: '#24232b' }));
+              col.position.set(sx * (below / 2 + LEDGE - 8), i * GAP - 16 - (GAP - 16) / 2, sz > 0 ? D / 2 + LEDGE - 8 : -D / 2 - 4);
               frameGroup.add(col);
             }
         });
+      }
+      // a cidade em volta, do tamanho do prédio
+      if (W && W !== cityWidth) {
+        cityWidth = W;
+        city?.dispose();
+        city = new City(W + LEDGE * 2, 29 * 16 + LEDGE * 2);
+        city.group.position.y = -26;
+        scene.add(city.group);
       }
       // sombras só por dentro: no prédio, um andar escureceria o outro
       sun.castShadow = !!insideId || list.length < 2;
@@ -235,12 +243,12 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
     const W = maxWidth() || 1000;
     const D = 29 * 16;
     // por dentro, de cima como o 2D; o prédio todo, mais de lado
-    const up = THREE.MathUtils.degToRad(insideId ? 46 : 33);
+    const up = THREE.MathUtils.degToRad(insideId ? 46 : 30);
+    const side = insideId ? 0.2 : 0.5;
     const n = insideId ? 1 : Math.max(1, floors.length);
     const H = (n - 1) * GAP;
-    const dist = (insideId ? 1 : 1.06) * fit(W + 40, D * Math.sin(up) + H * Math.cos(up) + 60) + (insideId ? 0.3 : 0.5) * D * Math.cos(up);
+    const dist = (insideId ? 1 : 1.06) * fit(insideId ? W + 60 : W * Math.cos(side) + D * Math.sin(side) + 440, (insideId ? D : W * Math.sin(side) + D * Math.cos(side)) * Math.sin(up) + H * Math.cos(up) + 60) + (insideId ? 0.3 : 0.5) * D * Math.cos(up);
     const target = new THREE.Vector3(0, H / 2, 0);
-    const side = insideId ? 0.2 : 0.3;
     flyTo(new THREE.Vector3(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up)).multiplyScalar(dist).add(target), target, instant);
   }
 
@@ -362,6 +370,12 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
     return { x: ((p3.x + 1) / 2) * vw, y: ((1 - p3.y) / 2) * vh };
   }
 
+  const waitingIn = (off: Office3D, room: string): number => {
+    let n = 0;
+    for (const v of off.people.values()) if (v.ch.roomId === room && v.ch.info.status === 'waiting') n++;
+    return n;
+  };
+
   function drawLabels(now: number): void {
     labels.begin(vw, vh);
     const opts = o.options();
@@ -371,9 +385,9 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
       if (!off) return;
       const g = off.group.position;
       if (!insideId) {
-        const s = project(0, g.y - 8, g.z + off.depth + 11);
+        const s = project(g.x + off.width + LEDGE, g.y - 4, g.z + off.depth * 0.5);
         const sum = summary[i];
-        if (s) labels.sign(f.name, f.color, sum?.agents ?? 0, sum?.waiting ?? 0, s.x, s.y);
+        if (s) labels.callout(f.name, f.color, sum?.agents ?? 0, sum?.waiting ?? 0, s.x, s.y);
       }
       for (const r of off.sim.rooms.values()) {
         if (!r.present || r.ghost) continue;
@@ -385,7 +399,7 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
         if (!a || !b || (!insideId && b.x - a.x < 90)) continue;
         let n = 0;
         for (const v of off.people.values()) if (v.shown && v.ch.roomId === r.id) n++;
-        labels.room(r.info.name, r.activity, r.accounts.flatMap((id) => accounts.get(id) ?? []), n, (a.x + b.x) / 2, (a.y + b.y) / 2 - 4, Math.abs(b.x - a.x) - 8, now);
+        if (n) labels.neon(r.info.name, projectColor(r.slot), n, r.activity === 'waiting' ? waitingIn(off, r.id) : 0, (a.x + b.x) / 2, (a.y + b.y) / 2 - 4);
       }
       const people = [...off.people.values()].filter((v) => v.shown);
       const prio = (v: PersonView) => (selection?.type === 'agent' && selection.id === v.ch.id ? 3 : v.ch.mode === 'wait' ? 2 : v.ch.info.kind === 'main' ? 1 : 0);
@@ -465,8 +479,7 @@ export function createBuilding3D(o: Building3DOptions): Building3D {
     }
     applyInsets();
     controls.update();
-    const ground = offices.get(shown()[0]?.id ?? '');
-    if (ground) renderer.setClearColor(ground.backdrop, 1);
+    city?.update(dt, ts / 1000);
     const sel = selection?.type === 'agent' ? find(selection.id) : null;
     ring.visible = !!sel?.v.shown;
     if (sel) ring.position.copy(sel.v.mesh.position).setY(0.6).add(sel.off.group.position);
